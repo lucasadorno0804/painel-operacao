@@ -1,0 +1,10 @@
+{
+	"_leia": "Copie para repasse.json. Itens em que a loja recebe só uma parte do preço (ex. promoção de app). \"recebido\" = parte que entra no caixa (0.4 = 40%). O nome tem que ser igual ao da Saipos.",
+	"itens": [
+		{
+			"nome": "Diversos - 2 Burgers",
+			"recebido": 0.4,
+			"obs": "exemplo: promoção em que o app paga 40%"
+		}
+	]
+}

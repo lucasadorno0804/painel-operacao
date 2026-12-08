@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#212322">
+<meta name="color-scheme" content="dark">
+<title>Consumo de insumos</title>
+<link rel="icon" href="assets/badge">
+<style>
+@font-face { font-family: 'Clash'; src: url('assets/ClashGrotesk-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+:root {
+	--ink: #212322; --ink-2: #2a2c2b; --ink-3: #353836; --orange: #E56910; --off: #F4EFE6;
+	--sand: #F2E4CB; --yellow: #FFCD00; --muted: #9a968e; --line: #3d403e; --ok: #3fbf6a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--ink); color: var(--off); min-height: 100vh; font: 16px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+header img { height: 30px; min-width: 0; max-width: 45%; object-fit: contain; object-position: left; }
+header nav { display: flex; gap: 8px; }
+header a { white-space: nowrap; color: var(--sand); font-size: 14px; text-decoration: none; border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; }
+@media (hover: hover) and (pointer: fine) { header a:hover { border-color: var(--sand); } }
+h1 { font-family: 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 30px; line-height: 1.1; margin-bottom: 6px; }
+h2 { font-family: 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .1em; font-size: 15px; color: var(--orange); }
+.lead { color: var(--muted); margin-bottom: 24px; }
+.live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 6px; vertical-align: 1px; animation: pulse 2s infinite; }
+.live.off { background: var(--orange); animation: none; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+/* 1ª linha: dinheiro (faturamento, custo, CMV) · 2ª linha: volume (itens, custo médio) */
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { grid-column: span 2; display: flex; flex-direction: column; background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.kpi.half { grid-column: span 3; }
+.kpi small { display: block; font-size: 12px; color: var(--muted); margin-top: auto; padding-top: 8px; line-height: 1.35; }
+.kpi small:empty { display: none; }
+.kpi span { display: block; font-size: 13px; color: var(--sand); }
+.kpi b { display: block; font: 700 34px/1.15 'Clash', sans-serif; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.kpi.main b { color: var(--orange); }
+
+section { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+.shead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.seg { display: inline-flex; background: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; color: var(--sand); font: 600 13px/1 system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--orange); color: var(--ink); }
+.hint { font-size: 13px; color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 0 10px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+tr:last-child td { border-bottom: 0; }
+th.n, td.n { text-align: right; white-space: nowrap; }
+td.name { overflow-wrap: anywhere; }
+.tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; margin-left: 6px; white-space: nowrap; }
+.share { height: 4px; background: var(--ink-3); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.share i { display: block; height: 100%; background: var(--orange); border-radius: 2px; }
+.dim { color: var(--muted); }
+.warn { background: #E5691018; border: 1px solid #E5691066; color: var(--sand); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; }
+.warn a { color: var(--orange); }
+.empty { padding: 24px; text-align: center; color: var(--muted); }
+
+.gate { max-width: 360px; margin: 12vh auto 0; text-align: center; }
+.gate input { width: 100%; background: var(--ink); color: var(--off); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; text-align: center; font-size: 22px; letter-spacing: .4em; margin: 18px 0 12px; }
+.btn { width: 100%; border: 0; background: var(--orange); color: var(--ink); font: 700 15px/1 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .08em; padding: 14px 22px; border-radius: 10px; cursor: pointer; }
+.err { color: var(--orange); font-size: 14px; margin-top: 12px; }
+[hidden] { display: none !important; }
+
+.ghost { background: transparent; color: var(--orange); border: 1px solid var(--orange); border-radius: 999px; padding: 7px 14px; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .ghost:hover { background: var(--orange); color: var(--ink); } }
+.filt .shead { margin-bottom: 12px; }
+.fchips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.fchip { border: 1px solid var(--line); background: var(--ink); color: var(--sand); border-radius: 999px; padding: 7px 12px; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; }
+.fchip small { color: var(--muted); font-weight: 400; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.fchip[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+.fchip[aria-pressed="true"] small { color: var(--ink); }
+details summary { cursor: pointer; color: var(--sand); font-size: 14px; margin-bottom: 4px; }
+details[open] summary { margin-bottom: 10px; }
+#fSearch { width: 100%; background: var(--ink); color: var(--off); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; margin-bottom: 8px; }
+.plist { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.plist label { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 14px; cursor: pointer; }
+.plist label:last-child { border-bottom: 0; }
+@media (hover: hover) and (pointer: fine) { .plist label:hover { background: var(--ink-3); } }
+.plist input { width: 17px; height: 17px; accent-color: var(--orange); flex: none; }
+.plist .c { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.filt .hint { margin-top: 10px; }
+
+@media (max-width: 620px) {
+	.kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.kpi { grid-column: 1 / -1; }
+	.kpi.half { grid-column: span 1; }
+	.kpi.main { grid-column: 1 / -1; order: -1; }
+	.kpi b { font-size: 28px; }
+	h1 { font-size: 24px; }
+	td, th { padding-left: 6px; padding-right: 6px; }
+	.hide-sm { display: none; }
+}
+
+/* ---------- celular (toque) ----------
+   sem o clarão cinza ao tocar · fonte do texto não infla de lado · respeita o entalhe da tela */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button, a, summary, label, [role="button"] { touch-action: manipulation; }
+button, summary, header a, .seg button, .fchip, .ghost { -webkit-user-select: none; user-select: none; }
+/* resposta no momento do toque (não só ao soltar) */
+button, header a, .ghost, .fchip { transition-property: transform, background, color, border-color, opacity; transition-duration: .1s; transition-timing-function: ease-out; }
+button:active:not(:disabled), header a:active, .ghost:active, .fchip:active { transform: scale(.97); }
+@media (pointer: coarse) {
+	/* abaixo de 16px o iPhone dá zoom ao digitar e não volta */
+	input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: max(16px, 1em) !important; }
+	/* alvos de no mínimo 44px para o dedo */
+	header a { display: inline-flex; align-items: center; min-height: 44px; }
+	.seg button, .fchip, .ghost, .copy, .pname, summary { min-height: 44px; }
+	.ghost, .copy { display: inline-flex; align-items: center; justify-content: center; }
+	.pname { display: inline-flex; align-items: center; }
+	summary { display: flex; align-items: center; }
+}
+.wrap { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+/* celular: logo inteiro numa linha, botões de navegação na de baixo */
+@media (max-width: 480px) {
+	header { flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+	header img { max-width: 60%; height: 26px; }
+	header nav { width: 100%; justify-content: flex-start; }
+	header nav a { flex: 1; justify-content: center; }
+}
+
+/* menu igual em todas as telas: a tela atual em laranja; em tela estreita vai para a linha de baixo, 3 por linha */
+header nav a[aria-current="page"] { background: var(--orange); border-color: var(--orange); color: var(--ink); font-weight: 600; }
+@media (max-width: 1000px) {
+	header { flex-wrap: wrap; }
+	header nav { width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+	header nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+	header nav a { justify-content: center; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+	<header>
+		<img src="assets/logo" alt="">
+		<nav aria-label="Telas do contador"><a href="/">Contador</a><a href="/atrasos">Atrasos</a><a href="/preparos">Preparos</a><a href="/insumos" aria-current="page">Insumos</a><a href="/comissao">Comissão</a><a href="/ajustes">Ajustes</a></nav>
+	</header>
+
+	<div class="gate" id="gate" hidden>
+		<h1>Insumos</h1>
+		<p class="lead">Digite o PIN para ver os custos.</p>
+		<form id="gateForm">
+			<input type="password" id="gatePin" inputmode="numeric" autocomplete="off" aria-label="PIN">
+			<button class="btn" type="submit">Entrar</button>
+		</form>
+		<p class="err" id="gateMsg"></p>
+	</div>
+
+	<main id="main" hidden>
+		<h1>Consumo de insumos</h1>
+		<p class="lead" id="lead"></p>
+
+		<section class="filt">
+			<div class="shead">
+				<h2>Filtro</h2>
+				<button type="button" class="ghost" id="fClear" hidden>Mostrar tudo</button>
+			</div>
+			<div class="fchips" id="fCats" role="group" aria-label="Filtrar por categoria"></div>
+			<details id="fBox">
+				<summary id="fSum">Escolher produtos avulsos</summary>
+				<input type="search" id="fSearch" placeholder="Buscar produto…" autocomplete="off" aria-label="Buscar produto">
+				<div class="plist" id="fProds" role="group" aria-label="Filtrar por produto"></div>
+			</details>
+			<p class="hint" id="fHint"></p>
+		</section>
+
+		<div class="kpis">
+			<div class="kpi"><span>Faturamento recebido</span><b id="kRev">—</b><small id="kRevNote"></small></div>
+			<div class="kpi"><span>Custo dos insumos</span><b id="kCost">—</b></div>
+			<div class="kpi main"><span>CMV</span><b id="kCmv">—</b><small id="kCmvNote"></small></div>
+			<div class="kpi half"><span id="kTotalLabel">Itens vendidos</span><b id="kTotal">—</b></div>
+			<div class="kpi half"><span>Custo médio por item</span><b id="kAvg">—</b></div>
+		</div>
+
+		<div class="warn" id="warn" hidden></div>
+
+		<section>
+			<div class="shead">
+				<h2>Insumos gastos</h2>
+				<div class="seg" role="group" aria-label="Como mostrar">
+					<button type="button" data-mode="preparos">Como sai da cozinha</button>
+					<button type="button" data-mode="materia">Matéria-prima</button>
+				</div>
+			</div>
+			<p class="hint" id="modeHint" style="margin-bottom: 12px"></p>
+			<div id="rows"></div>
+			<p class="hint" id="removed" style="margin-top: 12px" hidden></p>
+		</section>
+
+		<section>
+			<div class="shead"><h2>Vendidos por produto</h2></div>
+			<div id="prods"></div>
+		</section>
+	</main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const store = {
+	get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+	set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
+	getL(k) { try { return localStorage.getItem(k); } catch { return null; } },
+	setL(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+let pin = store.get('pin') || '';
+let mode = store.getL('insumosMode') === 'materia' ? 'materia' : 'preparos';
+let timer = null;
+// filtro opcional (fica salvo neste navegador): categorias inteiras e/ou produtos avulsos
+const filt = { cats: new Set(), ids: new Set() };
+try {
+	const f = JSON.parse(store.getL('insumosFiltro') || '{}');
+	(f.cats || []).forEach((x) => filt.cats.add(Number(x)));
+	(f.ids || []).forEach((x) => filt.ids.add(Number(x)));
+} catch {}
+const filtOn = () => filt.cats.size > 0 || filt.ids.size > 0;
+function setFilter() {
+	store.setL('insumosFiltro', JSON.stringify({ cats: [...filt.cats], ids: [...filt.ids] }));
+	load();
+}
+let last = null; // última resposta, para redesenhar o filtro sem esperar o servidor
+
+const brl = (n) => (n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const int = (n) => Math.round(n).toLocaleString('pt-BR');
+function qty(q, unit) {
+	const f = (n, d) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+	// tudo em kg e L: 3 casas abaixo de 1 (0,108 kg), 2 casas a partir de 1
+	const dec = (n) => (Math.abs(n) < 1 ? 3 : 2);
+	if (unit === 'g') return f(q / 1000, dec(q / 1000)) + ' kg';
+	if (unit === 'ml') return f(q / 1000, dec(q / 1000)) + ' L';
+	if (unit === 'kg') return f(q, dec(q)) + ' kg';
+	if (unit === 'l') return f(q, dec(q)) + ' L';
+	return f(q, Math.abs(q - Math.round(q)) < 0.05 ? 0 : 1) + ' un';
+}
+// nomes da planilha padronizados na tela: só a primeira letra maiúscula ("MOSTARDA GALÃO" → "Mostarda galão")
+const nome = (s) => { const t = String(s || '').trim().toLocaleLowerCase('pt-BR'); return t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1); };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const HINT = {
+	preparos: 'Do jeito que a cozinha monta o burger: blend, pão, molhos e preparos prontos.',
+	materia: 'Abre os preparos (molhos, bacon, picles…) nos ingredientes comprados, pelo rendimento de cada receita.',
+};
+
+function renderMode() {
+	document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+	$('modeHint').textContent = HINT[mode];
+}
+
+async function load() {
+	clearTimeout(timer);
+	let r, j;
+	try {
+		const qs = new URLSearchParams({ mode });
+		if (filt.cats.size) qs.set('cats', [...filt.cats].join(','));
+		if (filt.ids.size) qs.set('ids', [...filt.ids].join(','));
+		r = await fetch('/api/insumos?' + qs, { headers: { 'X-Pin': pin }, cache: 'no-store' });
+		j = await r.json();
+	} catch {
+		$('lead').innerHTML = '<span class="live off"></span>Sem conexão com o contador. Tentando de novo…';
+		timer = setTimeout(load, 15000);
+		return;
+	}
+	if (r.status === 401) return gate(j);
+	$('gate').hidden = true;
+	$('main').hidden = false;
+	render(j);
+	timer = setTimeout(load, 15000);
+}
+
+function gate(j) {
+	$('main').hidden = true;
+	$('gate').hidden = false;
+	$('gateMsg').textContent = !j.hasPin ? 'Esta tela só abre no computador do contador (ainda não há PIN nos ajustes).' : j.locked ? j.error : pin ? 'PIN incorreto.' : '';
+	$('gatePin').focus();
+}
+
+function render(d) {
+	const brd = (s) => (s ? new Date(s + 'T12:00:00').toLocaleDateString('pt-BR') : '—');
+	const rg = d.range || {};
+	const since = rg.period === 'hoje' ? 'Hoje' : rg.start ? (rg.live ? `De ${brd(rg.start)} até hoje` : `De ${brd(rg.start)} a ${brd(rg.end)}`) : `Desde ${brd(d.startDate)}`;
+	const read = d.readAt ? new Date(d.readAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : null;
+	$('lead').innerHTML = `<span class="live${read ? '' : ' off'}"></span>${since} · ${read ? 'última leitura da Saipos às ' + read : 'aguardando a primeira leitura da Saipos'} · atualiza sozinho`;
+
+	last = d;
+	renderFilter(d);
+	$('kTotal').textContent = int(d.total || 0);
+	$('kTotalLabel').textContent = filtOn() ? `Itens vendidos (de ${int(d.totalAll || 0)})` : 'Itens vendidos';
+	$('kCost').textContent = brl(d.totalCost);
+	$('kAvg').textContent = d.unitsWithFicha ? brl(d.totalCost / d.unitsWithFicha) : '—';
+	// CMV = custo dos insumos ÷ faturamento, só dos itens que passam no filtro
+	const cm = d.cmv;
+	const pct = (n) => (n * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+	$('kRev').textContent = cm ? brl(cm.revenue) : '—';
+	$('kCmv').textContent = cm ? pct(cm.pct) : '—';
+	$('kRevNote').textContent = cm && cm.repasse > 0 ? `já sem ${brl(cm.repasse)} das promoções em que o app paga só uma parte` : '';
+	$('kCmvNote').textContent = !cm ? 'aguardando o faturamento da Saipos'
+		: cm.semCusto > 0 ? `${brl(cm.semCusto)} (${pct(cm.semCusto / cm.revenue)}) do faturamento é de itens sem ficha, sem custo na conta`
+		: 'custo ÷ faturamento' + (filtOn() ? ' dos itens filtrados' : '');
+
+	// avisos
+	const msgs = [];
+	if (!d.fichas) msgs.push('Nenhuma planilha de fichas técnicas importada. <a href="/ajustes">Importe nos ajustes</a>.');
+	// combo sem ficha coberto pelas escolhas do cliente não entra no aviso
+	const semFicha = (d.products || []).filter((p) => !p.ficha && p.qtt && !p.covered);
+	if (d.fichas && semFicha.length) {
+		const n = semFicha.reduce((s, p) => s + p.qtt, 0);
+		const top = semFicha.slice().sort((a, b) => b.qtt - a.qtt);
+		const more = top.length > 8 ? ` e mais ${top.length - 8} produto${top.length - 8 > 1 ? 's' : ''}` : '';
+		msgs.push(`${n} vendido${n > 1 ? 's' : ''} sem ficha técnica, fora da conta: ${top.slice(0, 8).map((p) => `<b>${esc(p.name)}</b> (${p.qtt})`).join(', ')}${more}. <a href="/ajustes">Escolha a ficha nos ajustes</a> (ou marque "Não usa ficha" para tirar deste aviso).`);
+	}
+	const semCusto = (d.rows || []).filter((x) => x.semCusto);
+	if (semCusto.length) msgs.push('Sem custo na planilha (só a quantidade entra): ' + semCusto.map((x) => esc(nome(x.name))).join(', ') + '.');
+	$('warn').hidden = !msgs.length;
+	$('warn').innerHTML = msgs.join('<br>');
+
+	// remoções pedidas pelo cliente ("Remover - Tomate"): descontadas da ficha
+	const rem = d.removals || { applied: [], unresolved: [] };
+	const fmt = (x) => `<b>${esc(x.name.replace(/^remover\s*-\s*/i, ''))}</b> ${x.qtt}× (${esc(x.product)})`;
+	const parts = [];
+	if (rem.applied.length) parts.push('Descontado por remoção: ' + rem.applied.map(fmt).join(', ') + '.');
+	if (rem.unresolved.length) parts.push('Não descontado (ingrediente não achado na ficha): ' + rem.unresolved.map((x) => fmt(x) + ' — ' + esc(x.reason)).join(', ') + '.');
+	$('removed').hidden = !parts.length;
+	$('removed').innerHTML = parts.join('<br>');
+
+	// insumos
+	const rows = d.rows || [];
+	if (!rows.length) {
+		$('rows').innerHTML = `<div class="empty">${!d.fichas ? 'Importe a planilha para ver os insumos.' : filtOn() ? 'Nenhum item com ficha vendido dentro do filtro.' : 'Nenhum item com ficha vendido ainda.'}</div>`;
+	} else {
+		const max = Math.max(...rows.map((x) => x.cost), 0.0001);
+		$('rows').innerHTML = `<table><thead><tr><th>Insumo</th><th class="n">Quantidade</th><th class="n">Custo</th><th class="n hide-sm">%</th></tr></thead><tbody>${rows.map((x) => `
+			<tr>
+				<td class="name">${esc(nome(x.name))}${x.preparo && mode === 'preparos' ? '<span class="tag">preparo</span>' : ''}<div class="share"><i style="width:${(x.cost / max * 100).toFixed(1)}%"></i></div></td>
+				<td class="n">${qty(x.qty, x.unit)}${x.removed > 0 ? `<div class="sub">−${qty(x.removed, x.unit)} removido</div>` : ''}</td>
+				<td class="n">${x.semCusto && !x.cost ? '<span class="dim">—</span>' : brl(x.cost)}</td>
+				<td class="n hide-sm dim">${d.totalCost ? (x.cost / d.totalCost * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : ''}</td>
+			</tr>`).join('')}</tbody></table>`;
+	}
+
+	// produtos
+	const prods = (d.products || []).slice().sort((a, b) => b.qtt - a.qtt);
+	$('prods').innerHTML = !prods.length
+		? `<div class="empty">${filtOn() ? 'Nenhuma venda dentro do filtro.' : 'Nenhuma venda ainda.'}</div>`
+		: `<table><thead><tr><th>Produto</th><th class="n">Vendidos</th><th class="hide-sm">Ficha técnica</th><th class="n">Custo</th></tr></thead><tbody>${prods.map((p) => `
+			<tr>
+				<td class="name">${esc(p.name)}${p.names && p.names.length > 1 ? `<span class="tag" title="${esc(p.names.join(' · '))}">${p.names.length} nomes</span>` : ''}${p.fromOptions ? `<span class="tag" title="Escolhido dentro de: ${esc((p.via || []).join(' · '))}">em combo</span>` : ''}</td>
+				<td class="n">${int(p.qtt)}</td>
+				<td class="hide-sm ${p.ficha ? '' : 'dim'}">${p.ficha ? esc(nome(p.ficha)) + (p.auto ? ' <span class="tag">sugerida</span>' : '') : p.covered ? 'pelas escolhas do cliente' : 'sem ficha'}</td>
+				<td class="n">${p.unitCost != null && p.ficha ? brl(p.unitCost * p.qtt) : '<span class="dim">—</span>'}</td>
+			</tr>`).join('')}</tbody></table>`;
+}
+
+const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+let prodSig = '';
+
+function renderFilter(d) {
+	const o = d.options || { categories: [], products: [] };
+	const catName = new Map(o.categories.map((c) => [c.id, c.name]));
+	// categorias: botões que ligam e desligam
+	$('fCats').innerHTML = '';
+	o.categories.forEach((c) => {
+		const b = document.createElement('button');
+		b.type = 'button';
+		b.className = 'fchip';
+		b.setAttribute('aria-pressed', String(filt.cats.has(c.id)));
+		b.innerHTML = `${esc(c.name)}<small>${int(c.qtt)}</small>`;
+		b.onclick = () => { filt.cats.has(c.id) ? filt.cats.delete(c.id) : filt.cats.add(c.id); setFilter(); };
+		$('fCats').appendChild(b);
+	});
+	if (!o.categories.length) $('fCats').innerHTML = '<span class="hint">As categorias aparecem depois das primeiras vendas.</span>';
+
+	// produtos avulsos: só redesenha se a lista mudou (não perde a rolagem nem a busca)
+	const q = norm($('fSearch').value.trim());
+	const list = o.products.filter((p) => p.id && (!q || norm(p.name).includes(q)));
+	const sig = q + '|' + list.map((p) => p.id + ':' + p.qtt + ':' + filt.ids.has(p.id) + ':' + filt.cats.has(p.cat)).join(',');
+	if (sig !== prodSig) {
+		prodSig = sig;
+		const box = $('fProds');
+		const top = box.scrollTop;
+		box.innerHTML = list.length ? '' : '<div class="empty">Nenhum produto encontrado.</div>';
+		list.forEach((p) => {
+			const l = document.createElement('label');
+			const c = document.createElement('input');
+			c.type = 'checkbox';
+			c.checked = filt.ids.has(p.id) || filt.cats.has(p.cat);
+			c.disabled = filt.cats.has(p.cat); // já entra pela categoria
+			c.onchange = () => { c.checked ? filt.ids.add(p.id) : filt.ids.delete(p.id); setFilter(); };
+			const t = document.createElement('span');
+			t.textContent = `${p.name} (${int(p.qtt)})` + (p.names && p.names.length > 1 ? ` · ${p.names.length} nomes` : '');
+			const k = document.createElement('span');
+			k.className = 'c';
+			k.textContent = catName.get(p.cat) || '';
+			l.append(c, t, k);
+			box.appendChild(l);
+		});
+		box.scrollTop = top;
+	}
+	const nIds = [...filt.ids].filter((id) => !o.products.some((p) => p.id === id && filt.cats.has(p.cat))).length;
+	$('fSum').textContent = nIds ? `Produtos avulsos (${nIds} marcado${nIds > 1 ? 's' : ''})` : 'Escolher produtos avulsos';
+	$('fClear').hidden = !filtOn();
+	const parts = [];
+	if (filt.cats.size) parts.push(`${filt.cats.size} categoria${filt.cats.size > 1 ? 's' : ''}`);
+	if (nIds) parts.push(`${nIds} produto${nIds > 1 ? 's' : ''} avulso${nIds > 1 ? 's' : ''}`);
+	$('fHint').textContent = filtOn()
+		? `Mostrando só ${parts.join(' + ')}. Os números abaixo contam só o que está no filtro.`
+		: 'Sem filtro: entram todos os itens vendidos, de todas as categorias. Toque numa categoria ou escolha produtos para filtrar.';
+}
+
+$('fSearch').addEventListener('input', () => last && renderFilter(last));
+$('fClear').addEventListener('click', () => { filt.cats.clear(); filt.ids.clear(); setFilter(); });
+
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+	mode = b.dataset.mode;
+	store.setL('insumosMode', mode);
+	renderMode();
+	load();
+}));
+$('gateForm').addEventListener('submit', (e) => {
+	e.preventDefault();
+	pin = $('gatePin').value.trim();
+	store.set('pin', pin);
+	load();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+
+renderMode();
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#212322">
+<meta name="color-scheme" content="dark">
+<title>Ajustes do contador</title>
+<link rel="icon" href="assets/badge">
+<style>
+@font-face { font-family: 'Clash'; src: url('assets/ClashGrotesk-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+:root {
+	--ink: #212322; --ink-2: #2a2c2b; --ink-3: #353836; --orange: #E56910; --off: #F4EFE6;
+	--sand: #F2E4CB; --yellow: #FFCD00; --muted: #9a968e; --line: #3d403e; --ok: #3fbf6a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+	background: var(--ink); color: var(--off); min-height: 100vh;
+	font: 16px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 32px 16px 120px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+header img { height: 30px; min-width: 0; max-width: 55%; object-fit: contain; object-position: left; }
+header a { white-space: nowrap; color: var(--sand); font-size: 14px; text-decoration: none; border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; }
+@media (hover: hover) and (pointer: fine) { header a:hover { border-color: var(--sand); } }
+h1 { font-family: 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 30px; line-height: 1.1; margin-bottom: 6px; }
+.lead { color: var(--muted); margin-bottom: 28px; }
+
+section { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+h2 { font-family: 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .1em; font-size: 15px; color: var(--orange); margin-bottom: 14px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid .full { grid-column: 1 / -1; }
+label { display: block; font-size: 13px; color: var(--sand); margin-bottom: 6px; }
+input[type=text], input[type=number], input[type=date], input[type=password], input[type=search] {
+	width: 100%; background: var(--ink); color: var(--off); border: 1px solid var(--line);
+	border-radius: 10px; padding: 11px 12px; font: inherit; color-scheme: dark;
+}
+input:focus { outline: 2px solid var(--orange); outline-offset: 1px; border-color: transparent; }
+.switch { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; color: var(--off); font-size: 15px; margin: 0; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track { width: 44px; height: 26px; border-radius: 999px; background: var(--line); position: relative; flex: none; transition: background .2s; }
+.switch .track::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--off); transition: transform .2s; }
+.switch input:checked + .track { background: var(--orange); }
+.switch input:checked + .track::after { transform: translateX(18px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--orange); outline-offset: 2px; }
+input:disabled { opacity: .4; }
+.links { display: grid; gap: 8px; }
+.link { display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: 12px; background: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 8px 8px 14px; }
+.link .lk { font-size: 13px; color: var(--sand); display: flex; align-items: center; gap: 8px; }
+.link code { font: 14px/1.3 ui-monospace, Consolas, monospace; color: var(--off); overflow-wrap: anywhere; user-select: all; }
+.link.ext code { color: var(--yellow); }
+.tdot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.tdot.on { background: var(--ok); box-shadow: 0 0 0 3px #3fbf6a33; }
+.tdot.starting { background: var(--yellow); animation: blink 1s infinite; }
+.tdot.error, .tdot.missing { background: var(--orange); }
+@keyframes blink { 50% { opacity: .3; } }
+.tactions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.ghost:disabled { opacity: .4; cursor: default; background: transparent; color: var(--orange); }
+.hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.range-box { margin-top: 10px; }
+.range-box[hidden] { display: none; }
+.range-box label { margin-top: 8px; }
+.range-box .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.range-box .quick button { font-size: 13px; padding: 6px 10px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; min-height: 36px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--orange); color: var(--ink); font-weight: 600; font-size: 14px; padding: 6px 6px 6px 12px; border-radius: 999px; }
+.chip button { border: 0; background: #0002; color: var(--ink); width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 14px; line-height: 1; }
+@media (hover: hover) and (pointer: fine) { .chip button:hover { background: #0004; } }
+.none { color: var(--muted); font-size: 14px; align-self: center; }
+
+.list { max-height: 380px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+.item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.item:last-child { border-bottom: 0; }
+@media (hover: hover) and (pointer: fine) { .item:hover { background: var(--ink-3); } }
+.item input { width: 18px; height: 18px; accent-color: var(--orange); flex: none; }
+.filters { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; }
+select {
+	width: 100%; background: var(--ink); color: var(--off); border: 1px solid var(--line);
+	border-radius: 10px; padding: 11px 12px; font: inherit; color-scheme: dark;
+}
+select:focus { outline: 2px solid var(--orange); outline-offset: 1px; border-color: transparent; }
+.catbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 14px; color: var(--sand); }
+.ghost { background: transparent; color: var(--orange); border: 1px solid var(--orange); border-radius: 999px; padding: 7px 14px; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .ghost:hover { background: var(--orange); color: var(--ink); } }
+.item .cat { font-size: 12px; color: var(--muted); background: var(--ink); border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.item .id { margin-left: auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.cats .item { border: 1px solid var(--line); border-radius: 10px; }
+.cats .item.on { border-color: var(--orange); }
+.cats .item .id { margin-left: auto; }
+.empty { padding: 18px; color: var(--muted); text-align: center; }
+.fmap { display: grid; gap: 8px; }
+.frow { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 12px; }
+.frow span { font-size: 14px; overflow-wrap: anywhere; }
+.frow select { padding: 8px 10px; font-size: 14px; }
+.frow.warn select { border-color: var(--orange); }
+.fmap.list { max-height: 460px; }
+.fcat { font-size: 12px; font-weight: 600; color: var(--orange); text-transform: uppercase; letter-spacing: .08em; padding-top: 8px; }
+.fcat:first-child { padding-top: 0; }
+.checks { display: grid; gap: 6px; align-self: end; margin-bottom: 4px; }
+.gchips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.gchip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--sand); border: 1px solid var(--line); border-radius: 999px; padding: 1px 4px 1px 8px; }
+.gchip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+@media (hover: hover) and (pointer: fine) { .gchip button:hover { color: var(--orange); } }
+.frow select.gjoin { margin-top: 4px; padding: 3px 6px; font-size: 12px; color: var(--muted); border-style: dashed; }
+.mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.modeopt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; }
+.modeopt input { accent-color: var(--orange); width: 18px; height: 18px; margin-top: 2px; flex: none; }
+.modeopt b { display: block; font-size: 15px; }
+.modeopt small { display: block; font-size: 12px; color: var(--muted); }
+.modeopt:has(input:checked) { border-color: var(--orange); }
+@media (max-width: 560px) { .mode { grid-template-columns: 1fr; } }
+.osub { display: block; font-size: 12px; color: var(--muted); }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sand); cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--orange); }
+
+.bar {
+	position: fixed; left: 0; right: 0; bottom: 0; background: #212322ee; backdrop-filter: blur(6px);
+	border-top: 1px solid var(--line); padding: 14px 16px;
+}
+.bar .in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+.msg { flex: 1; font-size: 14px; color: var(--muted); }
+.msg.ok { color: var(--ok); }
+.msg.err { color: var(--orange); }
+.btn { border: 0; background: var(--orange); color: var(--ink); font: 700 15px/1 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .08em; padding: 14px 22px; border-radius: 10px; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: #f07a22; } }
+.btn:disabled { opacity: .5; cursor: default; }
+
+.gate { max-width: 360px; margin: 12vh auto 0; text-align: center; }
+.gate input { text-align: center; font-size: 22px; letter-spacing: .4em; margin: 18px 0 12px; }
+.gate .btn { width: 100%; }
+.gate .msg { margin-top: 12px; }
+[hidden] { display: none !important; }
+
+@media (max-width: 560px) {
+	.grid, .filters, .frow { grid-template-columns: 1fr; }
+	.frow { gap: 4px; margin-bottom: 6px; }
+	.item .cat { display: none; }
+	.link { grid-template-columns: 1fr auto; }
+	.link .lk { grid-column: 1 / -1; }
+	h1 { font-size: 24px; }
+}
+
+/* ---------- celular (toque) ----------
+   sem o clarão cinza ao tocar · fonte do texto não infla de lado · respeita o entalhe da tela */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button, a, summary, label, [role="button"] { touch-action: manipulation; }
+button, summary, header a, .seg button, .fchip, .ghost { -webkit-user-select: none; user-select: none; }
+/* resposta no momento do toque (não só ao soltar) */
+button, header a, .ghost, .fchip { transition-property: transform, background, color, border-color, opacity; transition-duration: .1s; transition-timing-function: ease-out; }
+button:active:not(:disabled), header a:active, .ghost:active, .fchip:active { transform: scale(.97); }
+@media (pointer: coarse) {
+	/* abaixo de 16px o iPhone dá zoom ao digitar e não volta */
+	input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: max(16px, 1em) !important; }
+	/* alvos de no mínimo 44px para o dedo */
+	header a { display: inline-flex; align-items: center; min-height: 44px; }
+	.seg button, .fchip, .ghost, .copy, .pname, summary { min-height: 44px; }
+	.ghost, .copy { display: inline-flex; align-items: center; justify-content: center; }
+	.pname { display: inline-flex; align-items: center; }
+	summary { display: flex; align-items: center; }
+}
+.wrap { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.bar { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+/* "×" das etiquetas: o desenho continua pequeno, a área de toque cresce para 44px */
+@media (pointer: coarse) {
+	.chip button, .gchip button { position: relative; }
+	.chip button::after, .gchip button::after { content: ''; position: absolute; inset: -11px; }
+}
+header nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* menu igual em todas as telas: a tela atual em laranja; em tela estreita vai para a linha de baixo, 3 por linha */
+header nav a[aria-current="page"] { background: var(--orange); border-color: var(--orange); color: var(--ink); font-weight: 600; }
+@media (max-width: 1000px) {
+	header { flex-wrap: wrap; }
+	header nav { width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+	header nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+	header nav a { justify-content: center; text-align: center; }
+}
+/* tela estreita: o menu sempre na linha de baixo do logo */
+header { flex-wrap: wrap; }
+header nav { width: 100%; justify-content: flex-start; }
+</style>
+</head>
+<body>
+<div class="wrap">
+	<header>
+		<img src="assets/logo" alt="">
+		<nav aria-label="Telas do contador"><a href="/">Contador</a><a href="/atrasos">Atrasos</a><a href="/preparos">Preparos</a><a href="/insumos">Insumos</a><a href="/comissao">Comissão</a><a href="/ajustes" aria-current="page">Ajustes</a></nav>
+	</header>
+
+	<!-- Pede o PIN quando a tela é aberta de outro computador -->
+	<div class="gate" id="gate" hidden>
+		<h1>Ajustes</h1>
+		<p class="lead">Digite o PIN para alterar o contador.</p>
+		<form id="gateForm">
+			<input type="password" id="gatePin" inputmode="numeric" autocomplete="off" aria-label="PIN">
+			<button class="btn" type="submit">Entrar</button>
+		</form>
+		<p class="msg err" id="gateMsg"></p>
+	</div>
+
+	<form id="form" hidden>
+		<h1>Ajustes do contador</h1>
+		<p class="lead">O que você salvar aqui aparece na tela do contador em poucos segundos.</p>
+
+		<section>
+			<h2>Links do contador</h2>
+			<div class="links">
+				<div class="link">
+					<span class="lk">Neste PC</span>
+					<code id="lnLocal">—</code>
+					<button type="button" class="ghost copy" data-for="lnLocal">Copiar</button>
+				</div>
+				<div class="link" id="rowLan">
+					<span class="lk">Rede da loja</span>
+					<code id="lnLan">—</code>
+					<button type="button" class="ghost copy" data-for="lnLan">Copiar</button>
+				</div>
+				<div class="link ext">
+					<span class="lk"><span class="tdot" id="tDot"></span>De qualquer lugar</span>
+					<code id="lnExt">—</code>
+					<button type="button" class="ghost copy" data-for="lnExt" id="copyExt">Copiar</button>
+				</div>
+			</div>
+			<p class="hint" id="tHint"></p>
+			<div class="tactions">
+				<label class="switch">
+					<input type="checkbox" id="tunnelOn">
+					<span class="track" aria-hidden="true"></span>
+					<span>Acesso de fora da loja</span>
+				</label>
+				<button type="button" class="ghost" id="tRestart">Gerar novo link</button>
+			</div>
+		</section>
+
+		<section>
+			<h2>O que contar</h2>
+			<div class="mode" role="radiogroup" aria-label="Contador principal">
+				<label class="modeopt"><input type="radio" name="mainCount" value="itens"> <span><b>Itens vendidos</b><small>Soma os produtos marcados abaixo</small></span></label>
+				<label class="modeopt"><input type="radio" name="mainCount" value="pedidos"> <span><b>Pedidos feitos</b><small>Todos os pedidos da loja (delivery, mesa, balcão), sem os cancelados</small></span></label>
+			</div>
+			<div id="prodPick">
+			<div class="chips" id="chips"></div>
+			<div class="filters">
+				<div>
+					<label for="category">Categoria</label>
+					<select id="category"><option value="">Todas as categorias</option></select>
+				</div>
+				<div>
+					<label for="search">Buscar produto</label>
+					<input type="search" id="search" placeholder="Ex.: black, smash, combo…" autocomplete="off">
+				</div>
+			</div>
+			<div class="catbar" id="catbar" hidden>
+				<span id="catInfo"></span>
+				<button type="button" class="ghost" id="catAll"></button>
+			</div>
+			<div class="list" id="list" role="group" aria-label="Produtos"></div>
+			<p class="hint" id="listHint">Marque um ou mais produtos. O contador principal soma todos.</p>
+			</div>
+		</section>
+
+		<section>
+			<h2>Contadores por categoria</h2>
+			<p class="hint" style="margin: 0 0 12px">Cada categoria marcada ganha um contador próprio na tela, somando todos os produtos dela.</p>
+			<div class="cats" id="cats" role="group" aria-label="Categorias com contador"></div>
+			<p class="hint" id="catsHint"></p>
+		</section>
+
+		<section>
+			<h2>Opções dentro dos produtos</h2>
+			<p class="hint" style="margin: 0 0 12px">O burger escolhido num combo (ex. "Escolha seu lanche: Burger da casa") conta como o produto ao lado, no contador principal e no contador da categoria dele. A sugestão vem pelo nome; troque ou marque "Não conta".</p>
+			<div class="filters" id="oBar" hidden>
+				<div>
+					<label for="oSearch">Buscar opção</label>
+					<input type="search" id="oSearch" placeholder="Ex.: burger, fritas…" autocomplete="off">
+				</div>
+				<label class="check" style="align-self: end; margin-bottom: 10px"><input type="checkbox" id="oCounting"> Só as que contam</label>
+			</div>
+			<div class="fmap list" id="oMap" style="padding: 10px 12px"></div>
+		</section>
+
+		<section>
+			<h2>Fichas técnicas e insumos</h2>
+			<p class="hint" id="fInfo" style="margin: 0 0 12px"></p>
+			<div class="tactions" style="margin: 0 0 14px">
+				<input type="file" id="fFile" accept=".xlsx" hidden>
+				<button type="button" class="ghost" id="fImport">Importar planilha (.xlsx)</button>
+				<a class="ghost" href="/insumos" id="fView" style="text-decoration: none">Ver consumo de insumos →</a>
+			</div>
+			<p class="msg" id="fMsg" role="status" style="margin-bottom: 10px"></p>
+			<div class="filters" id="fBar" hidden>
+				<div>
+					<label for="fSearch">Buscar produto</label>
+					<input type="search" id="fSearch" placeholder="Ex.: combo, batata…" autocomplete="off">
+				</div>
+				<div class="checks">
+					<label class="check"><input type="checkbox" id="fMissing"> Só os que estão sem ficha</label>
+					<label class="check"><input type="checkbox" id="fMulti"> Só os que têm nomes diferentes<span id="fMultiN"></span></label>
+				</div>
+			</div>
+			<div class="fmap list" id="fMap" style="padding: 10px 12px"></div>
+			<p class="hint">Todo item vendido gasta os insumos da ficha escolhida, de qualquer categoria. A sugestão vem pelo nome; confira e troque se precisar.</p>
+		</section>
+
+		<section>
+			<h2>Tela e meta</h2>
+			<div class="grid">
+				<div class="full">
+					<label for="title">Título na tela</label>
+					<input type="text" id="title" maxlength="60">
+				</div>
+				<div class="full">
+					<label class="switch">
+						<input type="checkbox" id="goalOn">
+						<span class="track" aria-hidden="true"></span>
+						<span>Mostrar meta e barra de progresso</span>
+					</label>
+				</div>
+				<div>
+					<label for="goal">Meta</label>
+					<input type="number" id="goal" min="1" step="1">
+				</div>
+				<div>
+					<label for="goalScope">A meta conta</label>
+					<select id="goalScope">
+						<option value="todos">Delivery e salão (total)</option>
+						<option value="delivery">Só delivery</option>
+						<option value="salao">Só salão</option>
+					</select>
+					<p class="hint">Vale com "Pedidos feitos". Delivery inclui retirada no balcão; salão inclui ficha.</p>
+				</div>
+				<div>
+					<label for="period">Período</label>
+					<select id="period">
+						<option value="hoje">Só hoje (zera todo dia)</option>
+						<option value="intervalo">De uma data até outra</option>
+					</select>
+					<div id="rangeBox" class="range-box">
+						<label for="startDate">De</label>
+						<input type="date" id="startDate">
+						<label for="endDate">Até</label>
+						<input type="date" id="endDate">
+						<div class="quick">
+							<button type="button" class="ghost" data-quick="semana-passada">Semana passada</button>
+							<button type="button" class="ghost" data-quick="esta-semana">Esta semana</button>
+							<button type="button" class="ghost" data-quick="ontem">Ontem</button>
+						</div>
+					</div>
+					<p class="hint" id="periodHint"></p>
+				</div>
+				<div>
+					<label for="every">Ler a Saipos a cada (segundos)</label>
+					<input type="number" id="every" min="5" step="1">
+					<p class="hint">Mínimo 5. Abaixo de 15 a Saipos pode limitar.</p>
+				</div>
+			</div>
+		</section>
+
+		<section>
+			<h2>PIN de acesso</h2>
+			<label for="newPin" id="pinLabel">PIN para mudar os ajustes de outro computador</label>
+			<input type="password" id="newPin" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="4 a 8 números">
+			<p class="hint" id="pinHint"></p>
+		</section>
+	</form>
+</div>
+
+<div class="bar" id="bar" hidden>
+	<div class="in">
+		<p class="msg" id="msg" role="status"></p>
+		<button class="btn" id="save" form="form" type="submit">Salvar</button>
+	</div>
+</div>
+
+<script src="/grupos.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let pin = sessionStorageGet('pin') || '';
+let data = null;
+let selected = new Set();
+let mainCount = null; // 'itens' | 'pedidos'
+let catSel = null; // categorias com contador próprio
+let retry = null;
+let sameChoice = null; // id → id de outro produto do grupo | 'none' (separado)
+let fichaChoice = null; // id → '' (automático) | 'none' | chave da ficha
+
+function sessionStorageGet(k) { try { return sessionStorage.getItem(k); } catch { return null; } }
+function sessionStorageSet(k, v) { try { sessionStorage.setItem(k, v); } catch {} }
+
+async function api(method, body) {
+	const r = await fetch('/api/settings', {
+		method,
+		headers: { 'Content-Type': 'application/json', 'X-Pin': pin },
+		body: body ? JSON.stringify(body) : undefined,
+		cache: 'no-store',
+	});
+	const j = await r.json().catch(() => ({}));
+	return { status: r.status, body: j };
+}
+
+async function load() {
+	const r = await api('GET');
+	if (r.status === 401) return showGate(r.body);
+	data = r.body;
+	$('gate').hidden = true;
+	$('form').hidden = false;
+	$('bar').hidden = false;
+	if (!selected.size) data.productIds.forEach((id) => selected.add(id));
+	if (!mainCount) mainCount = data.mainCount || 'itens';
+	renderMode();
+	if (!catSel) catSel = new Set(data.categoryIds || []);
+	if (!$('title').value) {
+		$('title').value = data.title || '';
+		$('goal').value = data.goal || '';
+		$('goalOn').checked = data.goalEnabled !== false;
+		$('goal').disabled = !$('goalOn').checked;
+		$('goalScope').value = data.goalScope || 'todos';
+		$('goalScope').disabled = !$('goalOn').checked;
+		$('startDate').value = data.startDate || '';
+		$('endDate').value = data.endDate || '';
+		$('period').value = data.period === 'hoje' ? 'hoje' : 'intervalo';
+		renderPeriod();
+		$('every').value = data.everySeconds || 15;
+	}
+	$('pinLabel').textContent = data.hasPin ? 'Trocar o PIN de acesso de fora' : 'Criar PIN para mudar os ajustes de outro computador';
+	$('pinHint').textContent = data.hasPin
+		? 'Já existe um PIN. Deixe em branco para manter o atual.'
+		: 'Sem PIN, os ajustes só podem ser mudados no computador onde o contador está ligado.';
+	if (!fichaChoice) fichaChoice = { ...(data.fichas && data.fichas.map) };
+	if (!optChoice) optChoice = { ...(data.optionMap || {}) };
+	renderOptions();
+	renderLinks(data.links);
+	renderCategories();
+	renderCatCounters();
+	renderChips();
+	renderList();
+	renderFichas();
+	// A lista do cardápio chega depois que o contador lê a Saipos pela primeira vez
+	clearTimeout(retry);
+	if (!data.products.length) retry = setTimeout(load, 5000);
+}
+
+function showGate(body) {
+	$('form').hidden = true;
+	$('bar').hidden = true;
+	$('gate').hidden = false;
+	$('gateMsg').textContent = !body.hasPin
+		? 'Os ajustes só podem ser mudados no computador do contador (ainda não há PIN).'
+		: body.locked ? body.error : pin ? 'PIN incorreto.' : '';
+	$('gatePin').focus();
+}
+
+function nameOf(id) {
+	const p = data.products.find((x) => x.id === id);
+	return p ? p.name : 'Produto ' + id;
+}
+
+function renderChips() {
+	const box = $('chips');
+	box.innerHTML = '';
+	if (!selected.size) {
+		box.innerHTML = '<span class="none">Nenhum produto escolhido</span>';
+		return;
+	}
+	selected.forEach((id) => {
+		const c = document.createElement('span');
+		c.className = 'chip';
+		c.textContent = nameOf(id);
+		const x = document.createElement('button');
+		x.type = 'button';
+		x.textContent = '×';
+		x.setAttribute('aria-label', 'Tirar ' + nameOf(id));
+		x.onclick = () => { selected.delete(id); renderChips(); renderList(); renderFichas(); };
+		c.appendChild(x);
+		box.appendChild(c);
+	});
+}
+
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+// Contador principal: itens vendidos (produtos marcados) ou pedidos feitos (a lista de produtos não se aplica)
+function renderMode() {
+	document.querySelectorAll('input[name="mainCount"]').forEach((r) => (r.checked = r.value === mainCount));
+	$('prodPick').hidden = mainCount === 'pedidos';
+}
+document.querySelectorAll('input[name="mainCount"]').forEach((r) => r.addEventListener('change', () => { mainCount = r.value; renderMode(); }));
+
+// Período: só hoje (zera quando vira o dia) ou de uma data até outra (ex. ver a semana passada)
+const ymd = (d) => d.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+const br = (s) => (s ? s.split('-').reverse().join('/') : '');
+function renderPeriod() {
+	const hoje = $('period').value === 'hoje';
+	$('rangeBox').hidden = hoje;
+	const s = $('startDate').value, e = $('endDate').value;
+	$('periodHint').textContent = hoje
+		? 'Conta só as vendas de hoje. À meia-noite o contador volta para zero sozinho.'
+		: !s ? 'Escolha a data de início.'
+		: e && e < s ? 'A data "Até" está antes da data "De".'
+		: e && e < ymd(new Date()) ? `Mostra o total de ${br(s)} a ${br(e)}. É um período que já acabou: o número não muda mais.`
+		: `Conta de ${br(s)} até hoje, sem zerar. Deixe "Até" vazio para ir até hoje.`;
+}
+$('period').addEventListener('change', renderPeriod);
+$('startDate').addEventListener('input', renderPeriod);
+$('endDate').addEventListener('input', renderPeriod);
+document.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => {
+	const t = new Date(ymd(new Date()) + 'T12:00:00');
+	const dow = (t.getDay() + 6) % 7; // segunda = 0
+	const add = (n) => { const d = new Date(t); d.setDate(d.getDate() + n); return ymd(d); };
+	const q = b.dataset.quick;
+	const [s, e] = q === 'semana-passada' ? [add(-dow - 7), add(-dow - 1)] : q === 'esta-semana' ? [add(-dow), ''] : [add(-1), add(-1)];
+	$('startDate').value = s;
+	$('endDate').value = e;
+	renderPeriod();
+}));
+
+function renderList() {
+	const list = $('list');
+	list.innerHTML = '';
+	if (!data.products.length) {
+		list.innerHTML = '<div class="empty">Carregando o cardápio da Saipos… (o contador precisa estar logado na Saipos)</div>';
+		return;
+	}
+	const q = norm($('search').value.trim());
+	const cat = $('category').value;
+	const inCat = cat ? data.products.filter((p) => String(p.categoryId) === cat) : data.products;
+	renderCatBar(cat, inCat);
+	const rows = inCat.filter((p) => !q || norm(p.name).includes(q) || String(p.id).includes(q));
+	// escolhidos primeiro
+	rows.sort((a, b) => selected.has(b.id) - selected.has(a.id));
+	if (!rows.length) {
+		list.innerHTML = '<div class="empty">Nenhum produto com esse nome</div>';
+		return;
+	}
+	rows.slice(0, 300).forEach((p) => {
+		const row = document.createElement('label');
+		row.className = 'item';
+		const cb = document.createElement('input');
+		cb.type = 'checkbox';
+		cb.checked = selected.has(p.id);
+		cb.onchange = () => {
+			cb.checked ? selected.add(p.id) : selected.delete(p.id);
+			renderChips();
+			renderCatBar(cat, inCat);
+			renderFichas();
+		};
+		const name = document.createElement('span');
+		name.textContent = p.name;
+		const id = document.createElement('span');
+		id.className = 'id';
+		id.textContent = '#' + p.id;
+		const tag = document.createElement('span');
+		tag.className = 'cat';
+		tag.textContent = p.category || '';
+		if (cat || !p.category) tag.hidden = true;
+		row.append(cb, name, tag, id);
+		list.appendChild(row);
+	});
+}
+
+// Preenche o seletor com as categorias do cardápio (mantém a escolhida)
+function renderCategories() {
+	const sel = $('category');
+	const keep = sel.value;
+	const cats = new Map();
+	data.products.forEach((p) => {
+		if (p.categoryId == null) return;
+		const c = cats.get(p.categoryId) || { name: p.category, n: 0 };
+		c.n++;
+		cats.set(p.categoryId, c);
+	});
+	sel.innerHTML = '<option value="">Todas as categorias</option>';
+	[...cats.entries()]
+		.sort((a, b) => a[1].name.localeCompare(b[1].name, 'pt-BR'))
+		.forEach(([id, c]) => {
+			const o = document.createElement('option');
+			o.value = String(id);
+			o.textContent = `${c.name} (${c.n})`;
+			sel.appendChild(o);
+		});
+	sel.value = cats.has(Number(keep)) ? keep : '';
+}
+
+// Categorias que ganham contador próprio na tela
+function renderCatCounters() {
+	const box = $('cats');
+	box.innerHTML = '';
+	const cats = new Map();
+	data.products.forEach((p) => {
+		if (p.categoryId == null) return;
+		const c = cats.get(p.categoryId) || { name: String(p.category || '').trim(), n: 0 };
+		c.n++;
+		cats.set(p.categoryId, c);
+	});
+	if (!cats.size) {
+		box.innerHTML = '<div class="empty">Carregando as categorias da Saipos…</div>';
+		return;
+	}
+	const hint = () => {
+		$('catsHint').textContent = catSel.size
+			? `${catSel.size} ${catSel.size === 1 ? 'categoria' : 'categorias'} na tela (máximo 12).`
+			: 'Nenhuma categoria marcada: a tela mostra só o contador principal.';
+	};
+	[...cats.entries()]
+		.sort((a, b) => a[1].name.localeCompare(b[1].name, 'pt-BR'))
+		.forEach(([id, c]) => {
+			const row = document.createElement('label');
+			row.className = 'item' + (catSel.has(id) ? ' on' : '');
+			const cb = document.createElement('input');
+			cb.type = 'checkbox';
+			cb.checked = catSel.has(id);
+			cb.onchange = () => {
+				if (cb.checked && catSel.size >= 12) { cb.checked = false; return; }
+				cb.checked ? catSel.add(id) : catSel.delete(id);
+				row.classList.toggle('on', cb.checked);
+				hint();
+			};
+			const name = document.createElement('span');
+			name.textContent = c.name;
+			const n = document.createElement('span');
+			n.className = 'id';
+			n.textContent = c.n;
+			n.title = c.n + ' produtos';
+			row.append(cb, name, n);
+			box.appendChild(row);
+		});
+	hint();
+}
+
+// Barra da categoria: quantos estão marcados e botão para marcar/desmarcar todos
+function renderCatBar(cat, inCat) {
+	const bar = $('catbar');
+	if (!inCat.length) { bar.hidden = true; return; }
+	bar.hidden = false;
+	const on = inCat.filter((p) => selected.has(p.id)).length;
+	$('catInfo').textContent = cat
+		? `${on} de ${inCat.length} produtos desta categoria marcados`
+		: `${on} de ${inCat.length} produtos do cardápio marcados`;
+	const all = on === inCat.length;
+	const btn = $('catAll');
+	btn.textContent = all ? 'Desmarcar todos' : 'Marcar todos';
+	btn.onclick = () => {
+		inCat.forEach((p) => (all ? selected.delete(p.id) : selected.add(p.id)));
+		renderChips();
+		renderList();
+		renderFichas();
+	};
+}
+
+// ---- Opções dentro dos produtos (ex. burger escolhido no combo) ----
+let optChoice = null; // chave da opção → id do produto | 'none' (sem chave = sugestão pelo nome)
+
+function renderOptions() {
+	const box = $('oMap');
+	const opts = data.options || [];
+	box.innerHTML = '';
+	$('oBar').hidden = !opts.length;
+	if (!opts.length) {
+		box.innerHTML = `<div class="empty">${data.products.length ? 'Nenhuma opção vendida desde a data de início.' : 'As opções aparecem depois da primeira leitura da Saipos.'}</div>`;
+		return;
+	}
+	// produtos do cardápio por categoria: monta uma vez e copia em cada linha
+	const tmpl = document.createDocumentFragment();
+	const byCat = new Map();
+	data.products.filter((p) => !/^combo/i.test(p.name.trim())).forEach((p) => {
+		if (!byCat.has(p.category)) byCat.set(p.category, []);
+		byCat.get(p.category).push(p);
+	});
+	[...byCat.keys()].sort((a, b) => a.localeCompare(b, 'pt-BR')).forEach((c) => {
+		const g = document.createElement('optgroup');
+		g.label = c;
+		byCat.get(c).forEach((p) => {
+			const o = document.createElement('option');
+			o.value = String(p.id);
+			o.textContent = p.name.trim();
+			g.appendChild(o);
+		});
+		tmpl.appendChild(g);
+	});
+	const prod = (id) => data.products.find((p) => p.id === id);
+	const q = norm($('oSearch').value.trim());
+	const onlyCounting = $('oCounting').checked;
+	const counts = (o) => (optChoice[o.key] === 'none' ? false : optChoice[o.key] ? true : o.target != null);
+	const shown = opts
+		.filter((o) => (!q || norm(o.name + ' ' + o.groups.join(' ')).includes(q)) && (!onlyCounting || counts(o)))
+		.sort((a, b) => b.qtt - a.qtt || a.name.localeCompare(b.name, 'pt-BR'));
+	if (!shown.length) box.innerHTML = '<div class="empty">Nenhuma opção encontrada.</div>';
+	shown.forEach((o) => {
+		const row = document.createElement('div');
+		row.className = 'frow';
+		const label = document.createElement('span');
+		label.textContent = `${o.name} (${o.qtt})`;
+		const sub = document.createElement('small');
+		sub.className = 'osub';
+		sub.textContent = o.groups.join(' · ');
+		label.appendChild(sub);
+		const sel = document.createElement('select');
+		sel.setAttribute('aria-label', 'Produto em que conta ' + o.name);
+		const auto = document.createElement('option');
+		auto.value = '';
+		const guess = o.auto && o.target != null ? prod(o.target) : null;
+		auto.textContent = guess ? `Sugestão: ${guess.name.trim()} (${guess.category})` : 'Sem sugestão (não conta)';
+		const none = document.createElement('option');
+		none.value = 'none';
+		none.textContent = 'Não conta';
+		sel.append(auto, none, tmpl.cloneNode(true));
+		sel.value = optChoice[o.key] != null ? String(optChoice[o.key]) : '';
+		if (sel.selectedIndex < 0) sel.value = '';
+		sel.onchange = () => {
+			if (sel.value) optChoice[o.key] = sel.value === 'none' ? 'none' : Number(sel.value);
+			else delete optChoice[o.key];
+		};
+		row.append(label, sel);
+		box.appendChild(row);
+	});
+}
+
+// ---- Fichas técnicas ----
+const brl = (n) => n == null ? '—' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+function renderFichas() {
+	const f = data.fichas || { list: [], of: {} };
+	const info = f.info;
+	$('fInfo').textContent = info
+		? `${info.fichas} fichas e ${info.insumos} insumos importados de "${info.fileName}" em ${new Date(info.importedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.`
+		: 'Nenhuma planilha importada ainda. Importe a planilha de precificação (aba "Fichas Técnicas").';
+	$('fImport').textContent = info ? 'Importar planilha atualizada' : 'Importar planilha (.xlsx)';
+	$('fView').hidden = !info;
+	const box = $('fMap');
+	box.innerHTML = '';
+	$('fBar').hidden = box.hidden = !info || !data.products.length;
+	if (!info) return;
+	if (!sameChoice) sameChoice = { ...(f.sameAs || {}) };
+	const fichasSorted = [...f.list].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+	const nameOfFicha = (k) => (f.list.find((x) => x.key === k) || (f.resale || []).find((x) => x.key === k) || {}).name;
+	// as fichas e os produtos são os mesmos em todas as linhas: monta uma vez e copia
+	// separadas como na planilha: o que é vendido (aba Cardápio), outras fichas e receitas (preparos)
+	const tmpl = document.createDocumentFragment();
+	[['venda', 'Pratos do Cardápio'], ['outra', 'Outras fichas'], ['preparo', 'Receitas (preparos) — rendem mais de uma porção']].forEach(([role, label]) => {
+		const list = fichasSorted.filter((x) => (x.role || 'outra') === role);
+		if (!list.length) return;
+		const g = document.createElement('optgroup');
+		g.label = label;
+		list.forEach((x) => {
+			const o = document.createElement('option');
+			o.value = x.key;
+			const menu = (x.menuNames || []).filter((n) => n.trim().toLowerCase() !== x.name.trim().toLowerCase());
+			o.textContent = `${x.name}${menu.length ? ' (cardápio: ' + menu.join(', ') + ')' : ''}${x.cost != null ? ' · ' + brl(x.cost) : ''}`;
+			g.appendChild(o);
+		});
+		tmpl.appendChild(g);
+	});
+	// bebidas e outros itens comprados prontos: 1 unidade do insumo por venda
+	if ((f.resale || []).length) {
+		const g = document.createElement('optgroup');
+		g.label = 'Revenda — 1 unidade do insumo (bebidas)';
+		[...f.resale].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).forEach((x) => {
+			const o = document.createElement('option');
+			o.value = x.key;
+			o.textContent = `${x.name}${x.cost != null ? ' · ' + brl(x.cost) : ''}`;
+			g.appendChild(o);
+		});
+		tmpl.appendChild(g);
+	}
+	const prodTmpl = document.createDocumentFragment();
+	[...data.products].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).forEach((p) => {
+		const o = document.createElement('option');
+		o.value = String(p.id);
+		o.textContent = `${p.name.trim()} (${p.category})`;
+		prodTmpl.appendChild(o);
+	});
+
+	// produtos iguais com nomes diferentes (delivery/salão/ifood): um grupo, uma ficha
+	const canon = grupos.groups(data.products, sameChoice);
+	const members = new Map();
+	data.products.forEach((p) => {
+		const c = canon.get(p.id);
+		if (!members.has(c)) members.set(c, []);
+		members.get(c).push(p);
+	});
+	const byId = new Map(data.products.map((p) => [p.id, p]));
+	const choiceOf = (c) => {
+		const m = members.get(c).find((x) => fichaChoice[x.id]);
+		return fichaChoice[c] || (m ? fichaChoice[m.id] : '');
+	};
+	const q = norm($('fSearch').value.trim());
+	const onlyMissing = $('fMissing').checked;
+	const onlyMulti = $('fMulti').checked;
+	const missing = (c) => !choiceOf(c) && !(f.of[c] && f.of[c].key);
+	const shown = [...members.keys()].map((c) => byId.get(c))
+		.filter((p) => {
+			const list = members.get(p.id);
+			if (onlyMulti && list.length < 2) return false;
+			if (onlyMissing && !missing(p.id)) return false;
+			return !q || list.some((m) => norm(m.name + ' ' + m.category).includes(q));
+		})
+		.sort((a, b) => a.category.localeCompare(b.category, 'pt-BR') || a.name.localeCompare(b.name, 'pt-BR'));
+	const nGroups = [...members.values()].filter((l) => l.length > 1).length;
+	$('fMultiN').textContent = nGroups ? ` (${nGroups})` : '';
+	if (!shown.length) box.innerHTML = `<div class="empty">${onlyMissing ? 'Todos os produtos têm ficha.' : onlyMulti ? 'Nenhum produto com nomes diferentes.' : 'Nenhum produto encontrado.'}</div>`;
+	let lastCat = null;
+	shown.forEach(({ id, name, category }) => {
+		if (category !== lastCat) {
+			lastCat = category;
+			const h = document.createElement('div');
+			h.className = 'fcat';
+			h.textContent = category;
+			box.appendChild(h);
+		}
+		name = name.trim();
+		const list = members.get(id);
+		const row = document.createElement('div');
+		row.className = 'frow';
+		const label = document.createElement('div');
+		const title = document.createElement('span');
+		title.textContent = name;
+		label.appendChild(title);
+		// outros nomes do mesmo produto, com × para separar
+		const others = list.filter((m) => m.id !== id);
+		if (others.length) {
+			const chips = document.createElement('div');
+			chips.className = 'gchips';
+			others.forEach((m) => {
+				const c = document.createElement('span');
+				c.className = 'gchip';
+				c.textContent = m.name.trim() + (m.category !== category ? ` · ${m.category}` : '');
+				const x = document.createElement('button');
+				x.type = 'button';
+				x.textContent = '×';
+				x.title = 'Separar: não é o mesmo produto';
+				x.setAttribute('aria-label', 'Separar ' + m.name.trim());
+				x.onclick = () => { sameChoice[m.id] = 'none'; renderFichas(); };
+				c.appendChild(x);
+				chips.appendChild(c);
+			});
+			label.appendChild(chips);
+		}
+		const join = document.createElement('select');
+		join.className = 'gjoin';
+		join.setAttribute('aria-label', 'Juntar outro produto com ' + name);
+		const j0 = document.createElement('option');
+		j0.value = '';
+		j0.textContent = '+ Juntar outro nome deste produto…';
+		join.append(j0, prodTmpl.cloneNode(true));
+		join.onchange = () => {
+			const other = Number(join.value);
+			if (other && canon.get(other) !== id) {
+				// o produto escolhido (e os outros nomes dele) passam a ser deste grupo
+				members.get(canon.get(other)).forEach((m) => (sameChoice[m.id] = id));
+			}
+			renderFichas();
+		};
+		label.appendChild(join);
+
+		const sel = document.createElement('select');
+		sel.setAttribute('aria-label', 'Ficha técnica de ' + name);
+		const guess = f.of[id] && f.of[id].auto ? f.of[id].key : null;
+		const auto = document.createElement('option');
+		auto.value = '';
+		auto.textContent = guess ? `Sugestão: ${nameOfFicha(guess)}` : (f.of[id] ? '⚠ Sem sugestão — escolha a ficha' : 'Automático (pelo nome)');
+		const none = document.createElement('option');
+		none.value = 'none';
+		none.textContent = 'Não usa ficha (não soma insumos)';
+		sel.append(auto, none, tmpl.cloneNode(true));
+		sel.value = choiceOf(id);
+		row.classList.toggle('warn', !sel.value && f.of[id] && !guess);
+		sel.onchange = () => {
+			// a ficha vale para todos os nomes do grupo
+			list.forEach((m) => delete fichaChoice[m.id]);
+			if (sel.value) fichaChoice[id] = sel.value;
+			row.classList.toggle('warn', !sel.value && f.of[id] && !guess);
+		};
+		row.append(label, sel);
+		box.appendChild(row);
+	});
+}
+
+$('fImport').addEventListener('click', () => $('fFile').click());
+$('fFile').addEventListener('change', async () => {
+	const file = $('fFile').files[0];
+	if (!file) return;
+	const msg = $('fMsg');
+	msg.className = 'msg';
+	msg.textContent = 'Lendo a planilha…';
+	try {
+		const r = await fetch('/api/fichas', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/octet-stream', 'X-Pin': pin, 'X-File-Name': encodeURIComponent(file.name) },
+			body: file,
+		});
+		const j = await r.json().catch(() => ({}));
+		if (r.status === 401) return showGate(j);
+		if (!r.ok) throw new Error(j.error || 'Não consegui ler a planilha');
+		data.fichas = j.fichas;
+		msg.className = 'msg ok';
+		msg.textContent = 'Planilha importada. Confira a ficha de cada produto abaixo e salve.';
+		renderFichas();
+	} catch (err) {
+		msg.className = 'msg err';
+		msg.textContent = err.message;
+	}
+	$('fFile').value = '';
+});
+
+// ---- Links e túnel ----
+const T_TEXT = {
+	on: 'No ar. Esse link muda quando o contador é religado ou quando você gera um novo.',
+	starting: 'Abrindo o túnel da Cloudflare… leva uns 10 segundos.',
+	off: 'Acesso de fora desligado. Só funciona neste PC e na rede da loja.',
+	missing: 'O cloudflared não está instalado neste PC. Rode o Instalar.cmd.',
+	error: '',
+};
+let tTimer = null;
+
+function renderLinks(l) {
+	if (!l) return;
+	$('lnLocal').textContent = l.local;
+	$('lnLan').textContent = l.lan || '—';
+	$('rowLan').hidden = !l.lan;
+	const t = l.tunnel || {};
+	$('lnExt').textContent = t.url || (t.status === 'starting' ? 'gerando link…' : '—');
+	$('copyExt').disabled = !t.url;
+	$('tDot').className = 'tdot ' + (t.status || 'off');
+	$('tHint').textContent = t.status === 'error' ? (t.error || 'O túnel caiu.') : T_TEXT[t.status] || '';
+	$('tunnelOn').checked = l.tunnelEnabled;
+	$('tRestart').disabled = !l.tunnelEnabled || t.status === 'missing';
+	// enquanto o link não sai, confere de novo
+	clearTimeout(tTimer);
+	tTimer = setTimeout(pollTunnel, t.status === 'starting' || t.status === 'error' ? 2000 : 10000);
+}
+
+async function tunnelApi(method, body) {
+	const r = await fetch('/api/tunnel', {
+		method,
+		headers: { 'Content-Type': 'application/json', 'X-Pin': pin },
+		body: body ? JSON.stringify(body) : undefined,
+		cache: 'no-store',
+	});
+	if (!r.ok) throw new Error(r.status);
+	return r.json();
+}
+
+async function pollTunnel() {
+	try { renderLinks(await tunnelApi('GET')); } catch { tTimer = setTimeout(pollTunnel, 10000); }
+}
+
+async function tunnelAction(action, confirmText) {
+	if (confirmText && location.hostname.endsWith('trycloudflare.com') && !confirm(confirmText)) {
+		renderLinks(data.links);
+		return;
+	}
+	try { renderLinks(await tunnelApi('POST', { action })); } catch { pollTunnel(); }
+}
+
+$('tunnelOn').addEventListener('change', (e) => tunnelAction(
+	e.target.checked ? 'start' : 'stop',
+	e.target.checked ? null : 'Você está acessando por este link de fora. Desligar vai derrubar esta página. Continuar?',
+));
+$('tRestart').addEventListener('click', () => tunnelAction(
+	'restart',
+	'Você está acessando por este link. Gerar um novo vai derrubar esta página e o link atual para de funcionar. Continuar?',
+));
+
+document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', async () => {
+	const text = $(b.dataset.for).textContent;
+	if (!/^https?:/.test(text)) return;
+	try {
+		await navigator.clipboard.writeText(text);
+	} catch {
+		const r = document.createRange();
+		r.selectNodeContents($(b.dataset.for));
+		getSelection().removeAllRanges();
+		getSelection().addRange(r);
+		document.execCommand('copy');
+	}
+	b.textContent = 'Copiado!';
+	setTimeout(() => (b.textContent = 'Copiar'), 1500);
+}));
+
+$('search').addEventListener('input', renderList);
+$('fSearch').addEventListener('input', renderFichas);
+$('oSearch').addEventListener('input', renderOptions);
+$('oCounting').addEventListener('change', renderOptions);
+$('fMissing').addEventListener('change', renderFichas);
+$('fMulti').addEventListener('change', renderFichas);
+$('goalOn').addEventListener('change', () => { $('goal').disabled = $('goalScope').disabled = !$('goalOn').checked; });
+$('category').addEventListener('change', renderList);
+
+$('gateForm').addEventListener('submit', (e) => {
+	e.preventDefault();
+	pin = $('gatePin').value.trim();
+	sessionStorageSet('pin', pin);
+	load();
+});
+
+$('form').addEventListener('submit', async (e) => {
+	e.preventDefault();
+	const msg = $('msg');
+	$('save').disabled = true;
+	msg.className = 'msg';
+	msg.textContent = 'Salvando…';
+	const newPin = $('newPin').value.trim();
+	const r = await api('POST', {
+		title: $('title').value,
+		goal: $('goal').value,
+		goalEnabled: $('goalOn').checked,
+		goalScope: $('goalScope').value,
+		period: $('period').value,
+		startDate: $('startDate').value,
+		endDate: $('period').value === 'intervalo' ? $('endDate').value : '',
+		everySeconds: $('every').value,
+		productIds: [...selected],
+		mainCount,
+		categoryIds: [...(catSel || [])],
+		fichaMap: Object.fromEntries(Object.entries(fichaChoice || {}).filter(([, v]) => v)),
+		optionMap: optChoice || {},
+		sameAs: sameChoice || {},
+		newPin,
+	}).catch(() => ({ status: 0, body: { error: 'Sem conexão com o contador' } }));
+	$('save').disabled = false;
+	if (r.status === 200) {
+		if (newPin) { pin = newPin; sessionStorageSet('pin', pin); $('newPin').value = ''; }
+		data = r.body;
+		msg.className = 'msg ok';
+		msg.textContent = 'Salvo. A tela do contador atualiza na próxima leitura da Saipos.';
+		load();
+	} else if (r.status === 401) {
+		showGate(r.body);
+	} else {
+		msg.className = 'msg err';
+		msg.textContent = r.body.error || 'Não foi possível salvar';
+	}
+});
+
+load();
+</script>
+</body>
+</html>

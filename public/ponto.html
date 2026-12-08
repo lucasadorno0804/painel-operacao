@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#212322">
+<meta name="color-scheme" content="dark">
+<title>Valor do ponto</title>
+<link rel="icon" href="assets/badge">
+<style>
+/* Tela de exibição do valor do ponto, no padrão de movimento da TV do contador:
+   sunburst girando, letras subindo, número contando com mola, anel amarelo e faíscas no impacto, respiro. */
+@font-face { font-family: 'Clash'; src: url('assets/ClashGrotesk-Bold.otf') format('opentype'); font-weight: 700; font-display: block; }
+:root { --ink: #212322; --ink-2: #2a2c2b; --orange: #E56910; --off: #F4EFE6; --sand: #F2E4CB; --yellow: #FFCD00; --muted: #8d8a83; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+html { -webkit-tap-highlight-color: transparent; overflow: hidden; overscroll-behavior: none; }
+body {
+	background: var(--ink); color: var(--off); overflow: hidden;
+	font-family: 'Clash', 'Arial Narrow', sans-serif; text-transform: uppercase;
+	font-size: min(1.6vw, 2.6vh); /* tudo escala pela tela: TV, notebook e celular */
+}
+@supports (height: 100dvh) { html, body { height: 100dvh; } }
+.sunburst {
+	position: fixed; inset: -50vmax; z-index: 0; opacity: .55;
+	background: repeating-conic-gradient(from 0deg, #262827 0deg 7.5deg, var(--ink) 7.5deg 15deg);
+	animation: spin 180s linear infinite;
+	mask: radial-gradient(circle at center, #000 0 18%, transparent 55%);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+/* brilho laranja atrás do número */
+.glow { position: fixed; left: 50%; top: 50%; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; z-index: 0; border-radius: 50%; background: radial-gradient(circle, #E5691033 0%, #E5691000 65%); animation: glow 5s ease-in-out infinite; pointer-events: none; }
+@keyframes glow { 50% { transform: scale(1.12); opacity: .7; } }
+
+.stage { position: relative; z-index: 1; height: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: max(3.5em, env(safe-area-inset-top)) max(4em, env(safe-area-inset-right)) max(3em, env(safe-area-inset-bottom)) max(4em, env(safe-area-inset-left)); }
+header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2em; }
+header img { height: 1.5em; justify-self: start; display: block; }
+.event { font-size: 1.5em; text-align: center; letter-spacing: .14em; color: var(--orange); }
+.right { justify-self: end; display: flex; align-items: center; gap: 1.4em; }
+.live { display: flex; align-items: center; gap: .6em; letter-spacing: .12em; color: var(--muted); }
+.dot { width: .7em; height: .7em; border-radius: 50%; background: #3fbf6a; animation: ping 2s infinite; }
+.live.off .dot { background: var(--orange); animation: none; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 #3fbf6a88; } 70%, 100% { box-shadow: 0 0 0 .7em #3fbf6a00; } }
+.gear { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 50%; color: var(--muted); border: 1px solid #ffffff1a; opacity: .55; transition: opacity .2s, color .2s, border-color .2s, transform .4s; }
+.gear svg { width: 1.3em; height: 1.3em; }
+@media (hover: hover) and (pointer: fine) { .gear:hover { opacity: 1; color: var(--orange); border-color: var(--orange); transform: rotate(60deg); } }
+@media (pointer: coarse) { .gear { min-width: 44px; min-height: 44px; } }
+
+main { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4em; }
+.label { font-size: 2em; letter-spacing: .2em; color: var(--sand); display: flex; align-items: center; gap: .6em; }
+.label img { height: 1.6em; animation: badgeIn .9s cubic-bezier(.34,1.8,.64,1) both; }
+@keyframes badgeIn { from { opacity: 0; transform: scale(.2) rotate(-200deg); } }
+/* letras subindo, uma depois da outra */
+.word { display: inline-flex; overflow: hidden; padding: .08em 0; }
+.word span { display: inline-block; white-space: pre; animation: rise .8s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 45ms + .15s); }
+@keyframes rise { from { transform: translateY(110%) rotate(8deg); opacity: 0; } }
+
+.value-wrap { position: relative; display: flex; align-items: baseline; gap: .35em; animation: breathe 4.2s ease-in-out 2.4s infinite; }
+@keyframes breathe { 50% { transform: scale(1.012); } }
+.cur { font-size: 6em; color: var(--sand); animation: rise .9s cubic-bezier(.16,1,.3,1) .35s both; }
+.value { font-size: 17em; line-height: 1; color: var(--orange); font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; transition: transform .28s cubic-bezier(.34,1.8,.64,1); filter: drop-shadow(0 .04em 0 #0000004d); }
+.value.kick { transform: scale(1.06); }
+/* faixa de brilho que passa pelo número de tempos em tempos */
+.value { background: linear-gradient(100deg, var(--orange) 40%, #ffb25e 50%, var(--orange) 60%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.value.shine { animation: shine 1.4s ease-in-out; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.ring { position: absolute; left: 50%; top: 50%; width: 10em; height: 10em; margin: -5em 0 0 -5em; border: .25em solid var(--yellow); border-radius: 50%; opacity: 0; pointer-events: none; }
+.ring.show { animation: ring .9s cubic-bezier(.16,1,.3,1) forwards; }
+@keyframes ring { 0% { opacity: .9; transform: scale(.2); } 100% { opacity: 0; transform: scale(5.5); } }
+.sub { font-size: 1.5em; letter-spacing: .14em; color: var(--muted); text-align: center; animation: rise .9s cubic-bezier(.16,1,.3,1) 1.1s both; }
+
+footer { display: grid; gap: 1em; animation: up 1s cubic-bezier(.16,1,.3,1) .6s both; }
+@keyframes up { from { opacity: 0; transform: translateY(2em); } }
+.row { display: flex; flex-wrap: wrap; gap: .3em 1.2em; justify-content: space-between; align-items: baseline; font-size: 1.6em; letter-spacing: .1em; color: var(--sand); }
+.row b { color: var(--orange); font-variant-numeric: tabular-nums; }
+.bar { height: 2em; background: var(--ink-2); border-radius: .3em; overflow: hidden; outline: 2px solid #ffffff10; }
+.fill { height: 100%; width: 0; border-radius: .3em; background: linear-gradient(90deg, var(--orange), #f08a2c); transition: width 1.6s cubic-bezier(.16,1,.3,1); position: relative; overflow: hidden; }
+.fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff40 50%, transparent 70%); transform: translateX(-100%); animation: barshine 3.5s ease-in-out infinite; }
+@keyframes barshine { 60%, 100% { transform: translateX(100%); } }
+
+#sparks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+/* celular em pé: letras maiores, número em linha própria */
+@media (orientation: portrait) {
+	body { font-size: min(2.9vw, 1.9vh); }
+	header { grid-template-columns: 1fr auto; }
+	.event { display: none; }
+	.value-wrap { flex-direction: column; align-items: center; gap: 0; }
+	.cur { font-size: 5em; }
+	.value { font-size: 12em; }
+}
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="sunburst"></div>
+<div class="glow"></div>
+<canvas id="sparks"></canvas>
+<div class="stage">
+	<header>
+		<img src="assets/logo" alt="">
+		<div class="event">Comissão da equipe</div>
+		<div class="right">
+			<div class="live off" id="live"><span class="dot"></span><span id="status">conectando…</span></div>
+			<a class="gear" href="/comissao" title="Alterar pontos" aria-label="Alterar pontos do ciclo">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+			</a>
+		</div>
+	</header>
+
+	<main>
+		<div class="label"><img src="assets/badge" alt=""><span class="word" id="label"></span></div>
+		<div class="value-wrap">
+			<span class="cur">R$</span>
+			<span class="value" id="value" aria-live="polite">0,00</span>
+			<div class="ring" id="ring"></div>
+		</div>
+		<div class="sub" id="sub"></div>
+	</main>
+
+	<footer>
+		<div class="row"><span id="cycle">Ciclo</span><span><b id="day">—</b></span></div>
+		<div class="bar"><div class="fill" id="fill"></div></div>
+	</footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ddmm = (s) => new Date(s + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+const outExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+
+// letras subindo: cada letra num <span> com o atraso pelo índice
+function rising(el, text) {
+	el.innerHTML = '';
+	[...text].forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.style.setProperty('--i', i); el.appendChild(s); });
+}
+rising($('label'), 'Cada ponto vale');
+
+// ---------- faíscas e anel (impacto) ----------
+const cv = $('sparks'), cx = cv.getContext('2d');
+let parts = [], raf = 0;
+function resize() { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener('resize', resize); resize();
+function burst() {
+	if (REDUCED) return;
+	const r = $('value').getBoundingClientRect();
+	const x = r.left + r.width / 2, y = r.top + r.height / 2;
+	const colors = ['#FFCD00', '#E56910', '#F4EFE6'];
+	for (let i = 0; i < 46; i++) {
+		const a = (i / 46) * Math.PI * 2 + (i % 3) * 0.21;
+		const sp = (6 + (i * 7) % 9) * (innerWidth / 1600);
+		parts.push({ x: x + Math.cos(a) * r.width * 0.32, y: y + Math.sin(a) * r.height * 0.32, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, c: colors[i % 3], s: 3 + (i % 4) });
+	}
+	// o anel termina grande (e invisível): sai da tela no fim, para não alargar a página
+	const ring = $('ring'); ring.classList.remove('show'); void ring.offsetWidth; ring.classList.add('show');
+	ring.onanimationend = () => ring.classList.remove('show');
+	if (!raf) raf = requestAnimationFrame(step);
+}
+function step() {
+	cx.clearRect(0, 0, innerWidth, innerHeight);
+	parts = parts.filter((p) => p.life > 0);
+	for (const p of parts) {
+		p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.vx *= 0.985; p.life -= 0.016;
+		cx.globalAlpha = Math.max(0, p.life);
+		cx.fillStyle = p.c;
+		cx.beginPath(); cx.arc(p.x, p.y, p.s * (0.5 + p.life * 0.5), 0, Math.PI * 2); cx.fill();
+	}
+	cx.globalAlpha = 1;
+	raf = parts.length ? requestAnimationFrame(step) : 0;
+}
+function kick() { const v = $('value'); v.classList.add('kick'); setTimeout(() => v.classList.remove('kick'), 280); }
+function shine() { if (REDUCED) return; const v = $('value'); v.classList.remove('shine'); void v.offsetWidth; v.classList.add('shine'); }
+
+// ---------- número contando até o valor (com mola e impacto no fim) ----------
+let shown = 0, anim = 0;
+function countTo(target, ms) {
+	cancelAnimationFrame(anim);
+	if (REDUCED) { shown = target; $('value').textContent = fmt(target); fit(); return; }
+	$('value').textContent = fmt(target); fit(); $('value').textContent = fmt(shown);
+	const from = shown, t0 = performance.now();
+	const tick = (now) => {
+		const k = outExpo(Math.min(1, (now - t0) / ms));
+		shown = from + (target - from) * k;
+		$('value').textContent = fmt(shown);
+		if (k < 1) anim = requestAnimationFrame(tick);
+		else { shown = target; $('value').textContent = fmt(target); fit(); kick(); burst(); }
+	};
+	anim = requestAnimationFrame(tick);
+}
+
+// número sempre inteiro na tela: se não couber (valor grande ou tela estreita), diminui
+const BASE = () => (matchMedia('(orientation: portrait)').matches ? 12 : 17);
+function fit() {
+	const v = $('value'), wrap = document.querySelector('.value-wrap');
+	v.style.fontSize = '';
+	// pela largura da tela (o bloco do meio cresce junto com o número, não serve de régua)
+	const max = document.documentElement.clientWidth * 0.88;
+	let em = BASE();
+	// mede o número e o bloco ("R$" ao lado na TV, em cima no celular)
+	const wide = () => Math.max(wrap.getBoundingClientRect().width, v.getBoundingClientRect().width);
+	while (wide() > max && em > 4) { em -= 0.5; v.style.fontSize = em + 'em'; }
+}
+addEventListener('resize', fit);
+
+// ---------- dados ----------
+let last = null, first = true;
+function render(d) {
+	const c = d.atual;
+	const hm = c.lidoEm ? new Date(c.lidoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : null;
+	$('live').classList.toggle('off', !hm);
+	$('status').textContent = hm ? 'Ao vivo · ' + hm : 'aguardando a Saipos';
+	const running = c.end >= d.today;
+	$('sub').textContent = c.valor == null ? (c.lidoEm ? 'falta a quantidade de pontos do ciclo' : 'lendo a Saipos…') : running ? 'parcial · o valor sobe até o fim do ciclo' : 'ciclo fechado';
+	$('cycle').textContent = `Ciclo ${ddmm(c.start)} → ${ddmm(c.end)}`;
+	// andamento do ciclo pelos dias
+	const day = (s) => Date.parse(s + 'T12:00:00Z');
+	const total = Math.round((day(c.end) - day(c.start)) / 864e5) + 1;
+	const done = Math.min(total, Math.max(0, Math.round((day(d.today) - day(c.start)) / 864e5) + 1));
+	$('day').textContent = running ? `dia ${done} de ${total}` : 'fechado';
+	$('fill').style.width = (done / total * 100).toFixed(1) + '%';
+	if (c.valor != null && (last == null || Math.abs(c.valor - last) > 0.004)) countTo(c.valor, first ? 2200 : 1500);
+	else if (c.valor == null) $('value').textContent = '—';
+	last = c.valor;
+	first = false;
+}
+async function load() {
+	try { render(await (await fetch('/api/comissao', { cache: 'no-store' })).json()); }
+	catch { $('live').classList.add('off'); $('status').textContent = 'sem conexão'; }
+}
+load();
+setInterval(load, 60000);
+// de tempos em tempos chama a atenção de novo: brilho no número, e a cada 2 min um pulso com faíscas
+setInterval(shine, 20000);
+setInterval(() => { if (last != null) { kick(); burst(); } }, 120000);
+</script>
+</body>
+</html>

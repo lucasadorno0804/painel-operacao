@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#212322">
+<meta name="color-scheme" content="dark">
+<title>Saúde do coletor</title>
+<link rel="icon" href="assets/badge">
+<style>
+@font-face { font-family: 'Clash'; src: url('assets/ClashGrotesk-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+:root { --ink: #212322; --ink-2: #2a2c2b; --ink-3: #353836; --orange: #E56910; --off: #F4EFE6; --sand: #F2E4CB; --yellow: #FFCD00; --muted: #9a968e; --line: #3d403e; --ok: #3fbf6a; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { background: var(--ink); color: var(--off); min-height: 100vh; font: 16px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left)); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+header img { height: 30px; }
+header nav { display: flex; gap: 8px; flex-wrap: wrap; }
+header a { white-space: nowrap; color: var(--sand); font-size: 14px; text-decoration: none; border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; }
+@media (hover: hover) and (pointer: fine) { header a:hover { border-color: var(--sand); } }
+@media (pointer: coarse) { header a { display: inline-flex; align-items: center; min-height: 44px; } }
+h1 { font-family: 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 30px; line-height: 1.1; margin-bottom: 6px; }
+h2 { font-family: 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .1em; font-size: 15px; color: var(--orange); margin-bottom: 12px; }
+.lead { color: var(--muted); margin-bottom: 20px; }
+section { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 0 8px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th.n, td.n { text-align: right; white-space: nowrap; }
+td .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.st i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
+.st.bad { color: var(--orange); } .st.bad i { background: var(--orange); }
+.st.late { color: var(--yellow); } .st.late i { background: var(--yellow); }
+.st.off { color: var(--muted); } .st.off i { background: var(--muted); }
+.tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; margin-left: 6px; white-space: nowrap; }
+.err { font-size: 12px; color: var(--orange); margin-top: 4px; overflow-wrap: anywhere; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.kpi span { display: block; font-size: 13px; color: var(--sand); }
+.kpi b { display: block; font: 700 30px/1.15 'Clash', sans-serif; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.note { font-size: 13px; color: var(--muted); }
+@media (max-width: 620px) {
+	h1 { font-size: 24px; }
+	.kpis { grid-template-columns: minmax(0, 1fr); }
+	.hide-sm { display: none; }
+	td, th { padding-left: 5px; padding-right: 5px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+	<header>
+		<img src="assets/logo" alt="">
+		<nav><a href="/">Contador</a><a href="/atrasos">Atrasos</a><a href="/preparos">Preparos</a><a href="/ajustes">Ajustes</a></nav>
+	</header>
+	<h1>Saúde do coletor</h1>
+	<p class="lead" id="lead">Lendo…</p>
+
+	<div class="kpis">
+		<div class="kpi"><span>Fontes funcionando</span><b id="kOk">—</b></div>
+		<div class="kpi"><span>Memória do contador</span><b id="kNode">—</b></div>
+		<div class="kpi"><span>Memória das abas da Saipos</span><b id="kTabs">—</b></div>
+	</div>
+
+	<section>
+		<h2>Páginas da Saipos lidas</h2>
+		<div id="rows"></div>
+	</section>
+	<section>
+		<h2>Memória de cada aba</h2>
+		<div id="mem"></div>
+	</section>
+	<p class="note" id="note"></p>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ago = (s) => (s == null ? 'ainda não leu' : s < 60 ? `há ${s} s` : s < 3600 ? `há ${Math.round(s / 60)} min` : `há ${Math.round(s / 3600)} h`);
+const ms = (n) => (n == null ? '—' : n < 1000 ? n + ' ms' : (n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' s');
+const every = (s) => (s < 60 ? `a cada ${s} s` : `a cada ${Math.round(s / 60)} min`);
+
+function status(f) {
+	if (!f.ativa) return '<span class="st off"><i></i>desligada</span>';
+	if (f.erro && (!f.ultima || f.erroEm > f.ultima)) return '<span class="st bad"><i></i>com erro</span>';
+	if (f.haSeg != null && f.haSeg > f.cadaSeg * 4 + 60) return '<span class="st late"><i></i>atrasada</span>';
+	if (f.ultima == null) return '<span class="st late"><i></i>aguardando</span>';
+	return '<span class="st"><i></i>ok</span>';
+}
+
+function render(d) {
+	const fs = d.fontes || [];
+	const ativas = fs.filter((f) => f.ativa);
+	const ok = ativas.filter((f) => f.ultima && !(f.erro && f.erroEm > f.ultima));
+	$('lead').textContent = d.desligado ? 'O coletor da Saipos não está ligado (fonte simulada).' : `Atualiza a cada 10 s · consultas à Saipos espaçadas em ${d.espacoSeg} s · cada volta reserva até ${d.orcamentoSeg} s para as fontes secundárias`;
+	$('kOk').textContent = `${ok.length} de ${ativas.length}`;
+	const m = d.memoria;
+	$('kNode').textContent = m ? m.contadorMb + ' MB' : '—';
+	const tabs = m ? m.abas.filter((a) => a.mb != null) : [];
+	$('kTabs').textContent = tabs.length ? tabs.reduce((s, a) => s + a.mb, 0) + ' MB' : '—';
+	$('rows').innerHTML = `<table><thead><tr><th>Página</th><th>Situação</th><th class="n">Última leitura</th><th class="n hide-sm">Tempo</th><th class="n hide-sm">Leituras</th></tr></thead><tbody>${fs.map((f) => `
+		<tr>
+			<td>${esc(f.nome)}${f.principal ? '<span class="tag">prioridade</span>' : ''}<div class="sub">${every(f.cadaSeg)}${f.consultas ? ` · ${f.consultas} consultas à Saipos` : ''}</div>${f.erro ? `<div class="err">${esc(f.erro)}</div>` : ''}</td>
+			<td>${status(f)}</td>
+			<td class="n">${ago(f.haSeg)}</td>
+			<td class="n hide-sm">${ms(f.ms)}</td>
+			<td class="n hide-sm">${f.leituras}${f.erros ? `<div class="sub">${f.erros} erro${f.erros > 1 ? 's' : ''}</div>` : ''}</td>
+		</tr>`).join('')}</tbody></table>`;
+	$('mem').innerHTML = !m ? '<p class="note">Medida a cada minuto.</p>'
+		: `<table><tbody>${m.abas.map((a) => `<tr><td>${esc(a.nome)}</td><td class="n">${a.mb == null ? '—' : a.mb + ' MB'}</td></tr>`).join('')}<tr><td>Contador (servidor)</td><td class="n">${m.contadorMb} MB</td></tr></tbody></table>`;
+	$('note').textContent = 'Memória das abas = JavaScript que cada página da Saipos ocupa (o navegador inteiro gasta mais). Tempo = quanto a última leitura levou.';
+}
+async function load() {
+	try { render(await (await fetch('/api/coletor', { cache: 'no-store' })).json()); }
+	catch { $('lead').textContent = 'Sem conexão com o contador.'; }
+}
+load();
+setInterval(load, 10000);
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+	"_leia": "Copie para comissao.json (a tela /comissao grava os pontos de cada ciclo). Valor do ponto = (total das taxas de serviço do ciclo − desconto) ÷ pontos. Ciclo: dia 26 do mês anterior até o dia 25.",
+	"desconto": 0.3,
+	"campo": null,
+	"ciclos": {}
+}

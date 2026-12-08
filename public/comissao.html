@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#212322">
+<meta name="color-scheme" content="dark">
+<title>Valor do ponto</title>
+<link rel="icon" href="assets/badge">
+<style>
+@font-face { font-family: 'Clash'; src: url('assets/ClashGrotesk-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+:root {
+	--ink: #212322; --ink-2: #2a2c2b; --ink-3: #353836; --orange: #E56910; --off: #F4EFE6;
+	--sand: #F2E4CB; --yellow: #FFCD00; --muted: #9a968e; --line: #3d403e; --ok: #3fbf6a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { background: var(--ink); color: var(--off); min-height: 100vh; font: 16px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left)); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+header img { height: 30px; min-width: 0; max-width: 40%; object-fit: contain; object-position: left; }
+header nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+header a { white-space: nowrap; color: var(--sand); font-size: 14px; text-decoration: none; border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; touch-action: manipulation; }
+@media (hover: hover) and (pointer: fine) { header a:hover { border-color: var(--sand); } }
+h1 { font-family: 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 30px; line-height: 1.1; margin-bottom: 6px; }
+.lead { color: var(--muted); margin-bottom: 20px; }
+
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin-bottom: 18px; }
+.seg button { border: 0; background: transparent; color: var(--sand); font: 600 14px/1 system-ui, sans-serif; padding: 10px 16px; border-radius: 999px; cursor: pointer; touch-action: manipulation; }
+.seg button[aria-pressed="true"] { background: var(--orange); color: var(--ink); }
+
+/* o valor do ponto é o destaque: grande e no centro, ocupando a maior parte da tela */
+.hero { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 52vh; min-height: 52svh; background: var(--ink-2); border: 1px solid var(--line); border-radius: 20px; padding: 32px 16px; margin-bottom: 16px; }
+.hero span { display: block; font: 700 clamp(15px, 2.2vw, 22px)/1.2 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--sand); }
+.hero b { display: block; font: 700 clamp(64px, 14vw, 180px)/1 'Clash', sans-serif; color: var(--orange); font-variant-numeric: tabular-nums; margin: 18px 0 14px; white-space: nowrap; }
+.hero small { display: block; font-size: 15px; color: var(--muted); }
+
+section { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 6px 18px; margin-bottom: 16px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row span { color: var(--sand); }
+.row span small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.row b { font-variant-numeric: tabular-nums; font-size: 18px; white-space: nowrap; }
+.row.minus b { color: var(--muted); }
+.row.total b { color: var(--off); font-size: 20px; }
+.num input { width: 120px; background: var(--ink); color: var(--off); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: max(16px, 1em); text-align: right; font-variant-numeric: tabular-nums; min-height: 44px; }
+.num input:focus { outline: none; border-color: var(--orange); }
+.num input.saved { border-color: var(--ok); }
+.num input.bad { border-color: var(--orange); background: #E5691022; }
+
+.ghost { border: 1px solid var(--orange); background: transparent; color: var(--orange); font: 600 14px/1 system-ui, sans-serif; padding: 12px 18px; border-radius: 999px; cursor: pointer; min-height: 44px; margin-bottom: 16px; touch-action: manipulation; }
+@media (hover: hover) and (pointer: fine) { .ghost:hover { background: var(--orange); color: var(--ink); } }
+.edit { padding: 18px; }
+.edit form { display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; font-size: 14px; color: var(--sand); }
+.field input { background: var(--ink); color: var(--off); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font: inherit; font-size: max(16px, 1em); min-height: 44px; }
+.field input:focus { outline: none; border-color: var(--orange); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions .btn { width: auto; flex: 1; min-height: 44px; }
+.actions .ghost { margin: 0; }
+.center { text-align: center; }
+.segwrap { display: flex; justify-content: center; }
+#editBtn, .tvlink { display: flex; align-items: center; justify-content: center; width: fit-content; margin: 0 auto 12px; text-decoration: none; }
+.note { text-align: center; }
+.warn { background: #E5691018; border: 1px solid #E5691066; color: var(--sand); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; }
+.note { font-size: 13px; color: var(--muted); }
+.gate { max-width: 360px; margin: 12vh auto 0; text-align: center; }
+.gate input { width: 100%; background: var(--ink); color: var(--off); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; text-align: center; font-size: 22px; letter-spacing: .4em; margin: 18px 0 12px; }
+.btn { width: 100%; border: 0; background: var(--orange); color: var(--ink); font: 700 15px/1 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .08em; padding: 14px 22px; border-radius: 10px; cursor: pointer; }
+.err { color: var(--orange); font-size: 14px; margin-top: 12px; }
+[hidden] { display: none !important; }
+@media (pointer: coarse) { header a { display: inline-flex; align-items: center; min-height: 44px; } .seg button { min-height: 44px; } }
+@media (max-width: 480px) {
+	h1 { font-size: 24px; }
+	header { flex-wrap: wrap; gap: 12px; }
+	header img { max-width: 60%; height: 26px; }
+	header nav { width: 100%; justify-content: flex-start; }
+	header nav a { flex: 1; justify-content: center; }
+	.hero b { font-size: clamp(52px, 17vw, 80px); }
+	.seg { display: flex; } .seg button { flex: 1; }
+}
+
+/* menu igual em todas as telas: a tela atual em laranja; em tela estreita vai para a linha de baixo, 3 por linha */
+header nav a[aria-current="page"] { background: var(--orange); border-color: var(--orange); color: var(--ink); font-weight: 600; }
+@media (max-width: 1000px) {
+	header { flex-wrap: wrap; }
+	header nav { width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+	header nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+	header nav a { justify-content: center; text-align: center; }
+}
+/* tela estreita: o menu sempre na linha de baixo do logo */
+header { flex-wrap: wrap; }
+header nav { width: 100%; justify-content: flex-start; }
+</style>
+</head>
+<body>
+<div class="wrap">
+	<header>
+		<img src="assets/logo" alt="">
+		<nav aria-label="Telas do contador"><a href="/">Contador</a><a href="/atrasos">Atrasos</a><a href="/preparos">Preparos</a><a href="/insumos">Insumos</a><a href="/comissao" aria-current="page">Comissão</a><a href="/ajustes">Ajustes</a></nav>
+	</header>
+
+	<main id="main">
+		<h1 class="center">Valor do ponto</h1>
+		<p class="lead center" id="lead"></p>
+		<div class="segwrap"><div class="seg" role="group" aria-label="Ciclo">
+			<button type="button" data-c="atual">Ciclo atual</button>
+			<button type="button" data-c="anterior">Ciclo anterior</button>
+		</div></div>
+		<div class="warn" id="warn" hidden></div>
+
+		<div class="hero">
+			<span>Valor de cada ponto</span>
+			<b id="kPoint">—</b>
+			<small id="kPointNote"></small>
+		</div>
+
+
+		<!-- alterar pontos: pede o PIN (no computador do contador, não) -->
+		<a class="ghost tvlink" href="/ponto.html">Abrir na TV (tela cheia)</a>
+		<button type="button" class="ghost" id="editBtn">Alterar pontos</button>
+		<section class="edit" id="edit" hidden>
+			<form id="editForm">
+				<label class="field" id="pinField">PIN<input type="password" id="pin" inputmode="numeric" autocomplete="off"></label>
+				<label class="field">Pontos do ciclo<input type="text" id="points" inputmode="decimal" enterkeyhint="done" placeholder="ex. 120"></label>
+				<div class="actions"><button class="btn" type="submit">Salvar</button><button type="button" class="ghost" id="cancelBtn">Cancelar</button></div>
+				<p class="err" id="editMsg"></p>
+			</form>
+		</section>
+		<p class="note">Ciclo de comissão: do dia 26 do mês anterior até o dia 25. Atualiza sozinho a cada 10 minutos.</p>
+	</main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const store = {
+	get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+	set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
+};
+let pin = store.get('pin') || '';
+let which = 'atual';
+let last = null;
+let timer = null;
+const brl = (n) => (n == null ? '—' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+const brd = (s) => (s ? new Date(s + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function api(method, body) {
+	const r = await fetch('/api/comissao', { method, headers: { 'X-Pin': pin, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+	return { r, j: await r.json() };
+}
+
+// ver o valor do ponto não pede senha
+async function load() {
+	clearTimeout(timer);
+	try {
+		const { j } = await api('GET');
+		if ($('edit').hidden) render(j); else last = j;
+	} catch {
+		$('lead').textContent = 'Sem conexão com o contador. Tentando de novo…';
+	}
+	timer = setTimeout(load, 60000);
+}
+
+function render(d) {
+	last = d;
+	const c = d[which];
+	document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === which)));
+	const running = c.end >= d.today;
+	$('lead').textContent = `De ${brd(c.start)} a ${brd(c.end)}` + (running ? ' · ciclo em andamento' : ' · ciclo fechado');
+	// só o valor de cada ponto: o resto (total, retido, valor para dividir, pontos) fica oculto
+	$('kPoint').textContent = c.valor == null ? '—' : brl(c.valor);
+	$('kPointNote').textContent = c.valor == null
+		? (!c.lidoEm ? 'aguardando a leitura da Saipos' : 'falta a quantidade de pontos do ciclo')
+		: running ? `parcial, até ${brd(c.ate)}: o ciclo ainda não fechou` : 'ciclo fechado';
+	const msgs = [];
+	if (d.error) msgs.push('Leitura da Saipos: ' + esc(d.error));
+	if (c.semCampo) msgs.push('Não achei o total das taxas de serviço no resumo da Saipos.' + (c.campos ? ' Campos que vieram: ' + c.campos.map(esc).join(', ') + '.' : ''));
+	$('warn').hidden = !msgs.length;
+	$('warn').innerHTML = msgs.join('<br>');
+}
+
+function openEdit() {
+	const c = last && last[which];
+	$('edit').hidden = false;
+	$('editBtn').hidden = true;
+	// no computador do contador (ou com o PIN já certo) não pede de novo
+	$('pinField').hidden = !!(last && last.podeEditar);
+	// os pontos só vêm do servidor com PIN (ou no computador do contador)
+	$('points').value = c && c.pontos != null ? c.pontos.toLocaleString('pt-BR') : '';
+	$('points').placeholder = c && c.temPontos && c.pontos == null ? 'já preenchido (digite para trocar)' : 'ex. 120';
+	$('editMsg').textContent = '';
+	($('pinField').hidden ? $('points') : $('pin')).focus();
+}
+function closeEdit() { $('edit').hidden = true; $('editBtn').hidden = false; $('pin').value = ''; if (last) render(last); }
+
+$('editBtn').addEventListener('click', openEdit);
+$('cancelBtn').addEventListener('click', closeEdit);
+$('editForm').addEventListener('submit', async (e) => {
+	e.preventDefault();
+	const raw = $('points').value.trim().replace(/\./g, '').replace(',', '.');
+	const v = raw === '' ? null : Number(raw);
+	if (v != null && !(v > 0 && isFinite(v))) { $('editMsg').textContent = 'Digite um número de pontos maior que zero.'; return; }
+	if (!$('pinField').hidden) pin = $('pin').value.trim();
+	try {
+		const { r, j } = await api('POST', { ciclo: last[which].start, pontos: v });
+		if (r.status === 401) {
+			$('pinField').hidden = false;
+			$('editMsg').textContent = !j.hasPin ? 'Só dá para alterar no computador do contador (ainda não há PIN nos ajustes).' : j.locked ? j.error : 'PIN incorreto.';
+			$('pin').focus();
+			return;
+		}
+		if (!r.ok) { $('editMsg').textContent = j.error || 'Não salvou.'; return; }
+		store.set('pin', pin);
+		last = j;
+		closeEdit();
+	} catch { $('editMsg').textContent = 'Sem conexão com o contador.'; }
+});
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { which = b.dataset.c; if (last) render(last); if (!$('edit').hidden) openEdit(); }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+load();
+</script>
+</body>
+</html>

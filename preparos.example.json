@@ -1,0 +1,13 @@
+{
+	"_leia": "Copie para preparos.json (a tela /preparos grava aqui a validade e o estoque). \"cobertura\" = dias de produção; \"margem\" = margem de segurança (0.2 = 20%); \"horario\" = abertura e fechamento da loja; \"outros\" = preparos que não estão na planilha.",
+	"cobertura": 2,
+	"margem": 0.2,
+	"horario": {
+		"abre": "11:00",
+		"fecha": "23:30"
+	},
+	"outros": [
+		"Vinagrete"
+	],
+	"itens": {}
+}

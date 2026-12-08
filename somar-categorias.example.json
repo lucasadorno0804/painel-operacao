@@ -1,0 +1,12 @@
+{
+	"_leia": "Copie para public/somar-categorias.json. Cartão da TV que soma outras categorias junto; \"ocultar\" tira o cartão próprio da categoria somada; \"renomear\" troca o nome do cartão.",
+	"Burgers": [
+		"Pockets"
+	],
+	"ocultar": [
+		"Pockets"
+	],
+	"renomear": {
+		"Almoço": "Comida"
+	}
+}

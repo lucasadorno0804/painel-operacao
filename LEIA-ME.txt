@@ -1,0 +1,200 @@
+﻿CONTADOR DA LOJA
+============================
+
+INSTALAR NUM COMPUTADOR NOVO (uma vez só)
+1. Descompacte esta pasta num lugar fixo, por exemplo C:\Contador
+   (não rode de dentro do .zip nem da pasta Downloads, que pode ser limpa).
+2. Clique duas vezes em  Instalar.cmd
+   Ele instala o Node.js, as bibliotecas, o navegador que lê a Saipos e o
+   cloudflared (acesso de fora). Pode pedir permissão do Windows.
+3. Aparece o atalho "Contador" na área de trabalho.
+
+USAR NO DIA A DIA
+1. Clique em "Contador" na área de trabalho.
+2. Na primeira vez abre uma janela da Saipos: faça o login nela.
+   Depois disso ele lê a Saipos sozinho, em segundo plano.
+3. A tela do contador abre no navegador. Deixe a janela preta aberta:
+   fechar a janela desliga o contador.
+
+MUDAR O QUE ESTÁ SENDO CONTADO
+Abra  http://localhost:3000/ajustes  no computador do contador.
+Lá você escolhe os produtos (pode marcar vários, ele soma), a meta,
+o título que aparece na tela e o período contado.
+Em "Período":
+- Só hoje (zera todo dia): conta as vendas do dia; à meia-noite volta a zero.
+- De uma data até outra: escolha "De" e "Até" (ex. ver como foi a semana
+  passada). "Até" vazio = até hoje. Atalhos: Semana passada, Esta semana, Ontem.
+  Na TV as datas aparecem ao lado de "Pedidos feitos".
+Trocar o período ou virar o dia não dispara a comemoração da meta.
+Em "O que contar", o contador principal pode mostrar:
+- Itens vendidos: soma os produtos marcados.
+- Pedidos feitos: todos os pedidos da loja desde a data de início
+  (delivery, mesa, balcão e ficha), sem os cancelados. Vem do relatório
+  "Vendas por período" da Saipos.
+
+CONTADOR POR CATEGORIA
+Em /ajustes, seção "Contadores por categoria", marque as categorias (até 12).
+Cada uma ganha um contador próprio na tela, somando todos os produtos dela.
+Se não marcar nenhum produto em "O que contar", a tela mostra só as categorias.
+Um cartão pode somar outras categorias junto: edite public\somar-categorias.json
+(ex. { "Burgers": ["Pockets"] } = o cartão Burgers soma os pockets).
+Para trocar só o nome que aparece no cartão, use "renomear" no mesmo arquivo
+(ex. "renomear": { "Almoço": "Comida" }). Na Saipos o nome continua igual.
+Vale em até 1 minuto, sem reiniciar. Para a categoria somada não ter cartão
+próprio, coloque ela em "ocultar": ["Pockets"]. Não desmarque ela em
+/ajustes, senão ela sai da soma também.
+
+SOM DA META
+Ao bater a meta, a tela toca DJairhorn.mp3 e depois BatemosMeta.mp3
+(pasta public\audio; para trocar o som, troque o arquivo mantendo o nome).
+O som fica sempre liberado quando a tela é aberta pelo atalho "Contador"
+ou por "Tela da TV.cmd": eles abrem o Chrome (ou o Edge) em tela
+cheia, numa janela própria da TV, já com o som permitido.
+Sair da tela cheia: F11. Fechar a tela: Alt+F4.
+Aberta de outro jeito (ex. digitando o endereço), o navegador pode bloquear o
+som: aparece o botão amarelo "Ativar som da meta" no canto; toque nele uma vez.
+TESTAR SEM ESTRAGAR A SURPRESA (não toca nada): clique duas vezes em
+"Testar som da TV.cmd", ou aperte a tecla T na tela da TV. Aparece
+"Som da meta pronto" (verde) ou o que está errado (laranja). Feche a janela
+de teste com Alt+F4. O volume da TV é a única coisa que ele não consegue ver.
+Teste COM som (comemoração completa): http://localhost:3000/?testarmeta
+TV ABERTA PELO LINK DO CLOUDFLARE: toque no botão de alto-falante (ao lado da
+engrenagem, no canto de cima). Ele toca um "plim-plim" curto, que NÃO é a
+surpresa: ouviu, o áudio da TV funciona. O mesmo toque libera o som da meta e
+mostra "Som da meta pronto". Vale até recarregar a página; recarregou, toque
+de novo no alto-falante. (O plim fica em public\audio\TesteSom.mp3.)
+
+OPÇÕES DENTRO DOS PRODUTOS (EX. O BURGER ESCOLHIDO NO COMBO)
+O que o cliente escolhe dentro de um produto também conta. Ex.: 15 "Combo
+Individual" com "Casa Burger" somam 15 no Casa e no contador da
+categoria Burgers. Em /ajustes, seção "Opções dentro dos produtos", cada
+opção vendida mostra em qual produto ela conta (sugestão pelo nome).
+Troque o produto ou marque "Não conta" (ex. ponto da carne, descartáveis).
+Item de nome livre ("Diversos - 2 Pocket Cheese") conta na categoria Diversos
+e também no produto do texto, aqui 2 "Pocket cheese" por venda. Ele aparece
+na mesma lista de opções para trocar o produto.
+
+Para mudar de outro computador, crie um PIN na mesma tela, em
+"PIN de acesso". Depois abra o link externo + /ajustes e digite o PIN.
+
+CONSUMO DE INSUMOS (FICHAS TÉCNICAS)
+1. Em /ajustes, seção "Fichas técnicas e insumos", clique em "Importar
+   planilha" e escolha a planilha de precificação (.xlsx). Ela pode ter a
+   aba única "Fichas Técnicas" ou as abas "Fichas de Venda" (o que é
+   vendido, ligado à aba Cardápio) e "Preparos" (receitas, ligadas à aba
+   Insumos com o rendimento). O contador refaz as contas das fórmulas, então
+   não precisa recalcular no Excel antes.
+2. Confira a ficha de cada produto do cardápio (a sugestão vem pelo nome)
+   e Salve. "Só os que estão sem ficha" mostra o que falta escolher.
+   Produto que não gasta insumo (ex. taxa): marque "Não usa ficha".
+3. Abra  http://localhost:3000/insumos : mostra quanto de cada insumo
+   foi gasto e o custo com TODOS os itens vendidos, de todas as
+   categorias. "Matéria-prima" abre os preparos (molhos, bacon...) nos
+   ingredientes comprados.
+4. Filtro (opcional), no topo da tela de insumos: toque nas categorias
+   ou escolha produtos avulsos para ver só eles. "Mostrar tudo" limpa.
+   O filtro fica guardado no navegador.
+FICHAS FORA DA PLANILHA (fichas-extras.json)
+Fichas que não estão na planilha de precificação ficam no arquivo
+fichas-extras.json (ex. Pocket Cheese, Pocket Salad, Tausteirão, Calabresa
+Acebolada, Mr. Smoked, Choripán, Stick P.I.G., Batata Trufada, Dona Nenzinha).
+- Cada linha tem o "custo" da sua ficha (PDF/planilha nova): é esse que vale.
+- Linha sem "custo": usa o preço do insumo da planilha com o mesmo nome.
+- Ingrediente novo usa o preço da lista "insumos" do próprio arquivo.
+- Importar a planilha de novo não apaga essas fichas.
+- Mudou o arquivo? Reinicie o contador.
+"Diversos - 2 Pocket Cheese" gasta 2 fichas de Pocket Cheese por venda.
+
+CMV (TELA DE INSUMOS)
+CMV = custo dos insumos ÷ faturamento, dos itens que passam no filtro.
+O faturamento é o "Valor Total" da Saipos, mais as opções cobradas.
+Promoção em que o app paga só uma parte (ex. 99 paga 40%): coloque o item
+em repasse.json com "recebido": 0.4. O CMV usa o valor recebido. Vale em
+até 1 minuto, sem reiniciar. Item sem ficha entra no faturamento sem custo;
+a tela avisa quanto é.
+
+PREPAROS DA COZINHA (http://localhost:3000/preparos)
+Preparos = receitas feitas antes, em lote (molhos, picles, pulled pork...):
+os insumos "Beneficiado" da planilha com receita, mais os "outros" do
+preparos.json. Lanche montado na hora (X - Burguer do combo) não é preparo.
+- Histórico: o contador lê a Saipos um dia por vez, em segundo plano, e
+  guarda em historico/ (92 dias = 3 meses; leva uns 25 minutos na primeira vez).
+- Previsão: média do mesmo dia da semana nas últimas 4 semanas.
+- Produzir = previsão de hoje (o que falta) até o fim da cobertura
+  (botões Hoje / 2 / 3 / 5 / 7 dias), sem passar da validade, menos o
+  estoque. Preparo que vai dentro de outro soma o que o outro gasta.
+- Estoque e validade: digite na própria tela (fica em preparos.json).
+- Estoque de agora: o contado menos o que a Saipos vendeu depois da
+  contagem (hoje é relido a cada 3 minutos). A tela avisa no topo o que
+  acaba hoje e a hora aproximada ("acaba por volta das 20h").
+- A hora em que acaba usa o gasto ao longo do dia, que o contador guarda
+  em historico/horas/. Até juntar algumas semanas, usa o horário da loja
+  ("horario" no preparos.json: abre 11:00, fecha 23:30) — confira.
+- "Separar para a produção": ingredientes comprados das receitas.
+
+SAÚDE DO COLETOR (http://localhost:3000/coletor)
+Cada página da Saipos que o contador lê é uma "fonte" (fontes.js): a contagem
+da TV vem primeiro; as outras (quadro de pedidos, histórico, comissão) só
+rodam quando chega a hora delas e se sobrar tempo na volta. As consultas à
+Saipos ficam espaçadas em 3 s. A tela mostra a última leitura, o tempo, os
+erros e a memória de cada aba.
+
+COMISSÃO POR PONTOS (http://localhost:3000/comissao)
+Valor do ponto = (Total das taxas de serviço do ciclo − 30%) ÷ pontos.
+Ciclo: do dia 26 do mês anterior até o dia 25. O total vem do relatório
+"Vendas por período" da Saipos, relido a cada 10 minutos. A quantidade de
+pontos é digitada na tela (fica em comissao.json, com o desconto de 30%).
+
+ATRASOS AO VIVO (http://localhost:3000/atrasos)
+O contador lê o quadro de pedidos do delivery da Saipos (numa aba escondida)
+e mostra os pedidos atrasados: passou do horário prometido ao cliente,
+passou do limite da coluna cadastrado na Saipos, o entregador do app já
+chegou e o pedido não está pronto, ou parado há mais de 90 minutos.
+Na TV do contador aparece uma faixa laranja quando há atraso.
+Não guarda nome, telefone nem endereço de clientes.
+
+REMOÇÕES ("Remover - Tomate", "Sem molho")
+O ingrediente removido pelo cliente é descontado da ficha, inclusive dentro
+do burger de um combo. Na tela de insumos aparece "removido" na linha do
+ingrediente. Se o ingrediente não estiver na ficha (ou o nome bater com
+mais de um), nada é descontado e a tela avisa.
+
+BEBIDAS (REVENDA)
+Bebida comprada pronta não tem ficha: cada venda gasta 1 unidade do insumo
+de mesmo nome da aba Insumos (ex. "Coca-Cola sem Açúcar 350ml" = 1
+"COCA-COLA ZERO LATA 350ML"). A ligação é sugerida pelo nome; para trocar,
+escolha na lista "Revenda" da ficha do produto em /ajustes.
+
+COMBOS NOS INSUMOS
+- Combo com ficha na planilha (ex. "COMBO - Casa"): gasta o que está
+  na ficha.
+- Combo sem ficha em que o cliente escolhe (ex. "Combo Individual"): gasta
+  as fichas do que foi escolhido (burger, batata, bebida). Na tela de
+  insumos esses itens aparecem com a etiqueta "em combo".
+- Quer que um combo com ficha use as escolhas do cliente? Marque "Não usa
+  ficha" nele, em /ajustes.
+
+PRODUTOS IGUAIS COM NOMES DIFERENTES (DELIVERY, SALÃO, IFOOD)
+Na lista de fichas, o mesmo produto com nomes diferentes vira uma linha só
+(ex. "Feijoada" e "Feijoada - Delivery"; "Fritas", "Fritas Ifood" e
+"Fritas Salão"). Ele junta sozinho ignorando Delivery, Ifood, Salão e CÓPIA.
+- A ficha escolhida vale para todos os nomes do grupo.
+- "Só os que têm nomes diferentes" mostra só esses grupos.
+- O × num nome separa ele do grupo (não é o mesmo produto).
+- "+ Juntar outro nome deste produto" junta um nome que ele não achou
+  sozinho (ex. "Onions Rings Ifood" com "Onion rings").
+Na tela de insumos o grupo aparece somado, com a etiqueta "2 nomes".
+Mudou a planilha? Importe de novo. De fora da loja, essa tela pede o PIN.
+
+LINKS (NESTE PC, REDE DA LOJA E DE FORA)
+Ficam no topo da tela de ajustes, com botão de copiar.
+O contador abre sozinho o túnel da Cloudflare para o link "de qualquer lugar".
+- Esse link muda toda vez que o contador é ligado.
+- "Gerar novo link" troca o link (o antigo para de funcionar).
+- A chave "Acesso de fora da loja" liga/desliga o túnel.
+O link atual também fica salvo em link-externo.txt.
+
+DICAS
+- A Saipos costuma aceitar um login por usuário. Use um usuário só para o
+  contador, senão um derruba o outro.
+- A pasta .saipos-perfil guarda o login da Saipos. Não envie para ninguém.

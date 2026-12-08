@@ -1,0 +1,33 @@
+node_modules/
+
+# sessão logada da Saipos: nunca compartilhar
+.saipos-perfil/
+
+# dados da loja (ficam só no computador do contador; no repositório vão os *.example.json)
+config.json
+fichas.json
+fichas-extras.json
+repasse.json
+preparos.json
+comissao.json
+link-externo.txt
+public/somar-categorias.json
+
+# marca da loja: logo, badge e ícone (ver README)
+marca/
+
+# histórico de vendas, leituras ao longo do dia e registros
+historico/
+logs/
+
+# pacote gerado pelo empacotar.ps1
+*.zip
+
+# arquivos de terceiros que não podem ser redistribuídos (ver README)
+public/assets/ClashGrotesk-Bold.otf
+audio/*.mp3
+public/audio/*.mp3
+
+# temporários e editor
+*.tmp
+.claude/

@@ -1,0 +1,23 @@
+{
+  "port": 3000,
+  "title": "Contador",
+  "goal": 500,
+  "source": "saipos",
+  "mockStart": 0,
+  "cacheSeconds": 2,
+  "saipos": {
+    "period": "hoje",
+    "startDate": "2026-01-01",
+    "everySeconds": 15,
+    "mainCount": "pedidos",
+    "productIds": [],
+    "categoryIds": [],
+    "fichaMap": {},
+    "optionMap": {},
+    "sameAs": {}
+  },
+  "goalEnabled": true,
+  "goalScope": "todos",
+  "tunnel": false,
+  "adminPin": ""
+}

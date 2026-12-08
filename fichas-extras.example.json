@@ -1,0 +1,27 @@
+{
+	"_leia": "Copie para fichas-extras.json. Fichas que não estão na planilha de precificação. \"custo\" = custo da linha na ficha (R$); sem \"custo\", usa o preço do insumo. Quantidade na unidade do insumo: g, ml ou un.",
+	"insumos": [
+		{
+			"name": "Pão de exemplo",
+			"unit": "un",
+			"unitCost": 1.5,
+			"fonte": "exemplo"
+		}
+	],
+	"fichas": [
+		{
+			"name": "Burger de exemplo",
+			"items": [
+				{
+					"name": "Pão de exemplo",
+					"qty": 1
+				},
+				{
+					"name": "Blend",
+					"qty": 160,
+					"custo": 5.6
+				}
+			]
+		}
+	]
+}

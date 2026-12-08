@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#212322">
+<meta name="color-scheme" content="dark">
+<title>Preparos da cozinha</title>
+<link rel="icon" href="assets/badge">
+<style>
+@font-face { font-family: 'Clash'; src: url('assets/ClashGrotesk-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+:root {
+	--ink: #212322; --ink-2: #2a2c2b; --ink-3: #353836; --orange: #E56910; --off: #F4EFE6;
+	--sand: #F2E4CB; --yellow: #FFCD00; --muted: #9a968e; --line: #3d403e; --ok: #3fbf6a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--ink); color: var(--off); min-height: 100vh; font: 16px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+header img { height: 30px; min-width: 0; max-width: 40%; object-fit: contain; object-position: left; }
+header nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+header a { white-space: nowrap; color: var(--sand); font-size: 14px; text-decoration: none; border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; }
+@media (hover: hover) and (pointer: fine) { header a:hover { border-color: var(--sand); } }
+h1 { font-family: 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 30px; line-height: 1.1; margin-bottom: 6px; }
+h2 { font-family: 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .1em; font-size: 15px; color: var(--orange); }
+.lead { color: var(--muted); margin-bottom: 24px; }
+.live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 6px; vertical-align: 1px; }
+.live.off { background: var(--orange); }
+
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { display: flex; flex-direction: column; background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.kpi span { display: block; font-size: 13px; color: var(--sand); }
+.kpi b { display: block; font: 700 34px/1.15 'Clash', sans-serif; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.kpi.main b { color: var(--orange); }
+.kpi small { display: block; font-size: 12px; color: var(--muted); margin-top: auto; padding-top: 8px; line-height: 1.35; }
+.kpi small:empty { display: none; }
+
+section { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+.shead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; color: var(--sand); font: 600 13px/1 system-ui, sans-serif; padding: 8px 13px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--orange); color: var(--ink); }
+.hint { font-size: 13px; color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 0 8px 8px; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+td { padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+th.n, td.n { text-align: right; white-space: nowrap; }
+td.name { overflow-wrap: anywhere; min-width: 150px; }
+tr.row.open td { border-bottom-color: transparent; }
+.pname { background: none; border: 0; color: var(--off); font: 600 15px/1.3 system-ui, sans-serif; text-align: left; cursor: pointer; padding: 0; }
+.pname::after { content: ' ▸'; color: var(--muted); font-size: 12px; }
+tr.open .pname::after { content: ' ▾'; }
+.tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; margin-left: 6px; white-space: nowrap; font-weight: 400; }
+.make { font: 700 20px/1.2 'Clash', sans-serif; color: var(--orange); }
+.make.zero { color: var(--muted); font-size: 16px; }
+.dim { color: var(--muted); }
+
+/* histórico em barrinhas: um traço por dia, o de hoje mais claro */
+.spark { display: flex; align-items: flex-end; gap: 2px; height: 22px; margin-top: 6px; max-width: 230px; }
+.spark i { flex: 1; min-height: 1px; background: var(--ink-3); border-radius: 1px; }
+.spark i.on { background: #E56910aa; }
+.spark i.today { background: var(--yellow); }
+
+.num { display: inline-flex; align-items: center; gap: 4px; }
+.num input { width: 72px; background: var(--ink); color: var(--off); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+.num input:focus { outline: none; border-color: var(--orange); }
+.num input.saved { border-color: var(--ok); }
+.num input.bad { border-color: var(--orange); background: #E5691022; }
+.num small { color: var(--muted); font-size: 12px; }
+
+.detail td { padding-top: 0; }
+.det { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; background: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.det h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+/* grade de N colunas que encolhem até 0: com 93 dias as barras afinam, mas nunca passam da tela */
+.bars { display: grid; grid-template-columns: repeat(var(--n, 35), minmax(0, 1fr)); column-gap: 1px; align-items: end; height: 120px; border-bottom: 1px solid var(--line); }
+.bars div { min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.bars i { display: block; background: #E56910aa; border-radius: 2px 2px 0 0; min-height: 1px; }
+.bars div.we i { background: var(--orange); }
+.bars div.today i { background: var(--yellow); }
+.blabels { display: grid; grid-template-columns: repeat(var(--n, 35), minmax(0, 1fr)); column-gap: 1px; margin-top: 4px; font-size: 10px; color: var(--muted); }
+.blabels span { min-width: 0; white-space: nowrap; overflow: visible; }
+.det > div { min-width: 0; }
+/* a última data (hoje) cresce para a esquerda, não para fora da tela */
+.blabels span:last-child { direction: rtl; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.week div { background: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 4px; text-align: center; }
+.week span { display: block; font-size: 11px; color: var(--muted); }
+.week b { display: block; font-size: 13px; font-variant-numeric: tabular-nums; }
+.recipe td { padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+.recipe tr:last-child td { border-bottom: 0; }
+
+/* aviso do que acaba: estoque de agora não chega até o fim do dia */
+.alert { background: #E5691030; border: 1px solid var(--orange); color: var(--off); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+.alert h3 { font: 700 15px/1.2 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--orange); margin-bottom: 8px; }
+.alert ul { list-style: none; display: grid; gap: 6px; }
+.alert li { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.alert li b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.now { font-weight: 700; color: var(--off); }
+.ends { font-size: 12px; margin-top: 3px; color: var(--muted); }
+.ends.soon { color: var(--orange); font-weight: 700; }
+.warn { background: #E5691018; border: 1px solid #E5691066; color: var(--sand); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; }
+.warn a { color: var(--orange); }
+.empty { padding: 24px; text-align: center; color: var(--muted); }
+details.more summary { cursor: pointer; color: var(--sand); font-size: 14px; }
+details.more[open] summary { margin-bottom: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+
+.gate { max-width: 360px; margin: 12vh auto 0; text-align: center; }
+.gate input { width: 100%; background: var(--ink); color: var(--off); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; text-align: center; font-size: 22px; letter-spacing: .4em; margin: 18px 0 12px; }
+.btn { width: 100%; border: 0; background: var(--orange); color: var(--ink); font: 700 15px/1 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .08em; padding: 14px 22px; border-radius: 10px; cursor: pointer; }
+.err { color: var(--orange); font-size: 14px; margin-top: 12px; }
+[hidden] { display: none !important; }
+
+@media (max-width: 760px) {
+	.hide-md { display: none; }
+	.det { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+	.wrap { padding-top: 20px; }
+	h1 { font-size: 24px; }
+	header a { padding: 7px 11px; font-size: 13px; }
+	.kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.kpi.main { grid-column: 1 / -1; }
+	.kpi b { font-size: 28px; }
+	section { padding: 14px; }
+	.hide-sm { display: none; }
+	td, th { padding-left: 5px; padding-right: 5px; }
+	.make { font-size: 17px; }
+	/* celular: cada preparo vira um cartão (nome em cima; estoque, produzir e validade embaixo) */
+	#rows thead { display: none; }
+	#rows > table, #rows > table > tbody, #rows tr.detail, #rows tr.detail > td { display: block; }
+	.week { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	#rows tr.row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+	#rows tr.row.open { border-bottom-color: transparent; }
+	#rows tr.row td { display: block; border: 0; padding: 0; text-align: left; white-space: normal; min-width: 0; }
+	#rows tr.row td.name { grid-column: 1 / -1; }
+	#rows tr.row td.hide-sm, #rows tr.row td.hide-md { display: none; }
+	#rows tr.row td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+	#rows tr.detail > td { padding: 0 0 14px; border-bottom: 1px solid var(--line); }
+	.num input { width: 100%; min-width: 0; }
+	.num { display: flex; }
+	.spark { max-width: none; }
+	.det { padding: 12px; }
+}
+
+/* ---------- celular (toque) ----------
+   sem o clarão cinza ao tocar · fonte do texto não infla de lado · respeita o entalhe da tela */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button, a, summary, label, [role="button"] { touch-action: manipulation; }
+button, summary, header a, .seg button, .fchip, .ghost { -webkit-user-select: none; user-select: none; }
+/* resposta no momento do toque (não só ao soltar) */
+button, header a, .ghost, .fchip { transition-property: transform, background, color, border-color, opacity; transition-duration: .1s; transition-timing-function: ease-out; }
+button:active:not(:disabled), header a:active, .ghost:active, .fchip:active { transform: scale(.97); }
+@media (pointer: coarse) {
+	/* abaixo de 16px o iPhone dá zoom ao digitar e não volta */
+	input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: max(16px, 1em) !important; }
+	/* alvos de no mínimo 44px para o dedo */
+	header a { display: inline-flex; align-items: center; min-height: 44px; }
+	.seg button, .fchip, .ghost, .copy, .pname, summary { min-height: 44px; }
+	.ghost, .copy { display: inline-flex; align-items: center; justify-content: center; }
+	.pname { display: inline-flex; align-items: center; }
+	summary { display: flex; align-items: center; }
+}
+.wrap { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+@media (pointer: coarse) { .num input { min-height: 44px; } }
+/* celular: logo inteiro numa linha, botões de navegação na de baixo */
+@media (max-width: 480px) {
+	header { flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+	header img { max-width: 60%; height: 26px; }
+	header nav { width: 100%; justify-content: flex-start; }
+	header nav a { flex: 1; justify-content: center; }
+}
+
+/* menu igual em todas as telas: a tela atual em laranja; em tela estreita vai para a linha de baixo, 3 por linha */
+header nav a[aria-current="page"] { background: var(--orange); border-color: var(--orange); color: var(--ink); font-weight: 600; }
+@media (max-width: 1000px) {
+	header { flex-wrap: wrap; }
+	header nav { width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+	header nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+	header nav a { justify-content: center; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+	<header>
+		<img src="assets/logo" alt="">
+		<nav aria-label="Telas do contador"><a href="/">Contador</a><a href="/atrasos">Atrasos</a><a href="/preparos" aria-current="page">Preparos</a><a href="/insumos">Insumos</a><a href="/comissao">Comissão</a><a href="/ajustes">Ajustes</a></nav>
+	</header>
+
+	<div class="gate" id="gate" hidden>
+		<h1>Preparos</h1>
+		<p class="lead">Digite o PIN para abrir.</p>
+		<form id="gateForm">
+			<input type="password" id="gatePin" inputmode="numeric" autocomplete="off" aria-label="PIN">
+			<button class="btn" type="submit">Entrar</button>
+		</form>
+		<p class="err" id="gateMsg"></p>
+	</div>
+
+	<main id="main" hidden>
+		<h1>Preparos da cozinha</h1>
+		<p class="lead" id="lead"></p>
+
+		<div class="warn" id="warn" hidden></div>
+		<div class="alert" id="alert" hidden></div>
+
+		<div class="kpis">
+			<div class="kpi main"><span>Preparos para produzir</span><b id="kMake">—</b><small id="kMakeNote"></small></div>
+			<div class="kpi"><span>Receitas no total</span><b id="kBatches">—</b><small id="kBatchesNote"></small></div>
+			<div class="kpi"><span>Sem validade cadastrada</span><b id="kNoVal">—</b><small>preencha na coluna Validade</small></div>
+		</div>
+
+		<section>
+			<div class="shead">
+				<h2>O que produzir</h2>
+				<div class="seg" id="cover" role="group" aria-label="Produzir para quantos dias">
+					<button type="button" data-d="1">Hoje</button>
+					<button type="button" data-d="2">2 dias</button>
+					<button type="button" data-d="3">3 dias</button>
+					<button type="button" data-d="5">5 dias</button>
+					<button type="button" data-d="7">7 dias</button>
+				</div>
+			</div>
+			<p class="hint" id="coverHint" style="margin-bottom: 12px"></p>
+			<div id="rows"></div>
+			<details class="more" id="unusedBox" style="margin-top: 14px" hidden>
+				<summary id="unusedSum"></summary>
+				<div class="chips" id="unused"></div>
+			</details>
+		</section>
+
+		<section>
+			<div class="shead"><h2>Separar para a produção</h2></div>
+			<p class="hint" style="margin-bottom: 12px">Ingredientes comprados que as receitas acima gastam (os preparos que vão dentro de outros já estão na lista de cima).</p>
+			<div id="sep"></div>
+		</section>
+	</main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const store = {
+	get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+	set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
+};
+let pin = store.get('pin') || '';
+let timer = null;
+let last = null;
+const open = new Set(); // preparos abertos (detalhe)
+
+// nomes da planilha padronizados na tela: só a primeira letra maiúscula ("MOSTARDA GALÃO" → "Mostarda galão")
+const nome = (s) => { const t = String(s || '').trim().toLocaleLowerCase('pt-BR'); return t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1); };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fx = (n, d) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+// unidade de mostrar e de digitar: g → kg, ml → L, un → un
+const big = (u) => (u === 'g' ? 'kg' : u === 'ml' ? 'L' : u === 'kg' ? 'kg' : u === 'l' ? 'L' : 'un');
+const toBig = (q, u) => (u === 'g' || u === 'ml' ? q / 1000 : q);
+const fromBig = (q, u) => (u === 'g' || u === 'ml' ? q * 1000 : q);
+function qty(q, unit) {
+	// tudo em kg e L: 3 casas abaixo de 1 (0,108 kg), 2 casas a partir de 1
+	const dec = (n) => (Math.abs(n) < 1 ? 3 : 2);
+	if (unit === 'g') return fx(q / 1000, dec(q / 1000)) + ' kg';
+	if (unit === 'ml') return fx(q / 1000, dec(q / 1000)) + ' L';
+	if (unit === 'kg') return fx(q, dec(q)) + ' kg';
+	if (unit === 'l') return fx(q, dec(q)) + ' L';
+	return fx(q, Math.abs(q - Math.round(q)) < 0.05 ? 0 : 1) + ' un';
+}
+// ---------- quando o estoque acaba ----------
+let today = '';
+// hora arredondada para a meia hora: "20h", "20h30"
+const hora = (m) => { const r = Math.round(m / 30) * 30; const h = Math.floor(r / 60) % 24, mm = r % 60; return h + 'h' + (mm ? String(mm).padStart(2, '0') : ''); };
+const addDay = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+function endsText(p) {
+	const a = p.acaba;
+	if (!a) return 'dura mais de 8 dias';
+	if (a.ja) return 'acabou';
+	if (a.date === today) return 'acaba por volta das ' + hora(a.m);
+	if (a.date === addDay(today, 1)) return 'acaba amanhã por volta das ' + hora(a.m);
+	return `dá até ${DOW[dow(a.date)]} ${ddmm(a.date)}`;
+}
+// acaba hoje: aviso em laranja e na lista do topo
+const endsSoon = (p) => !!(p.acaba && (p.acaba.ja || p.acaba.date === today));
+
+// ordem por quantidade: g/ml do maior para o menor, "un" no fim
+const amount = (x) => (x.unit === 'kg' || x.unit === 'l' ? x.qty * 1000 : x.qty);
+const byAmount = (a, b) => ((a.unit === 'un') - (b.unit === 'un')) || amount(b) - amount(a) || a.name.localeCompare(b.name);
+const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const dow = (d) => new Date(d + 'T12:00:00').getDay();
+const ddmm = (d) => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '—';
+
+async function api(method, body) {
+	const r = await fetch('/api/preparos', {
+		method,
+		headers: { 'X-Pin': pin, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+		body: body ? JSON.stringify(body) : undefined,
+		cache: 'no-store',
+	});
+	return { r, j: await r.json() };
+}
+
+async function load() {
+	clearTimeout(timer);
+	let r, j;
+	try {
+		({ r, j } = await api('GET'));
+	} catch {
+		$('lead').innerHTML = '<span class="live off"></span>Sem conexão com o contador. Tentando de novo…';
+		timer = setTimeout(load, 20000);
+		return;
+	}
+	if (r.status === 401) return gate(j);
+	$('gate').hidden = true;
+	$('main').hidden = false;
+	// não redesenha com alguém digitando estoque ou validade
+	if (!document.activeElement || !document.activeElement.matches('.num input')) render(j);
+	else last = j;
+	timer = setTimeout(load, 60000);
+}
+
+function gate(j) {
+	$('main').hidden = true;
+	$('gate').hidden = false;
+	$('gateMsg').textContent = !j.hasPin ? 'Esta tela só abre no computador do contador (ainda não há PIN nos ajustes).' : j.locked ? j.error : pin ? 'PIN incorreto.' : '';
+	$('gatePin').focus();
+}
+
+function render(d) {
+	last = d;
+	// o servidor manda as datas uma vez e só os números de cada preparo; monta os dias aqui (data formatada uma vez)
+	const days = (d.datas || []).map((date) => ({ date, w: dow(date), lbl: ddmm(date), partial: date === d.today }));
+	for (const p of d.preparos || []) p.history = (p.hist || []).map((qty, i) => ({ ...days[i], qty }));
+	const hoje = d.hojeAt ? new Date(d.hojeAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : null;
+	$('lead').innerHTML = d.dias
+		? `<span class="live"></span>Histórico de ${d.guardados} dia${d.guardados > 1 ? 's' : ''} (desde ${ddmm(d.primeiro)}), previsão pelas últimas 4 semanas · ${hoje ? 'hoje lido às ' + hoje : 'hoje ainda não lido'} · atualiza sozinho`
+		: '<span class="live off"></span>Montando o histórico…';
+
+	const msgs = [];
+	if (!d.fichas) msgs.push('Nenhuma planilha de fichas técnicas importada. <a href="/ajustes">Importe nos ajustes</a>.');
+	if (d.lendo) msgs.push('O contador ainda está fazendo a primeira leitura da Saipos. A tela enche sozinha.');
+	else if (d.guardados < (d.meta || 92)) msgs.push(`O contador está lendo o histórico da Saipos, um dia por vez: <b>${d.guardados} de ${d.meta || 92} dias</b> guardados (uns 20 segundos por dia). ${d.dias < 28 ? 'A previsão melhora com 4 semanas.' : 'A previsão já usa as últimas 4 semanas.'}`);
+	$('warn').hidden = !msgs.length;
+	$('warn').innerHTML = msgs.join('<br>');
+
+	document.querySelectorAll('#cover button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.d) === d.cobertura)));
+	const fim = d.janela[d.janela.length - 1];
+	$('coverHint').textContent = d.cobertura === 1
+		? 'Previsão do que falta gastar hoje, pela média do mesmo dia da semana nas últimas 4 semanas, menos o estoque.'
+		: `Previsão de hoje (o que falta) até ${DOW[dow(fim)]} ${ddmm(fim)}, pela média do mesmo dia da semana nas últimas 4 semanas, menos o estoque. Preparo com validade menor que isso é produzido só para a validade.`;
+	// margem de segurança: já está somada na previsão e no produzir
+	if (d.margem > 0) $('coverHint').textContent += ` Já inclui ${Math.round(d.margem * 100)}% de margem de segurança.`;
+
+	const all = d.preparos || [];
+	// quem precisa de mais quantidade primeiro (g e ml juntos, "un" no fim); sem nada a produzir, pela média
+	const used = all.filter((p) => p.media > 0 || p.hoje > 0 || p.produzir > 0 || p.estoque != null || p.validade)
+		.sort((a, b) => ((b.produzir > 0.0001) - (a.produzir > 0.0001)) || byAmount({ unit: a.unit, qty: a.produzir, name: a.name }, { unit: b.unit, qty: b.produzir, name: b.name }) || b.media - a.media);
+	const unused = all.filter((p) => !used.includes(p));
+	const make = used.filter((p) => p.produzir > 0.0001);
+	$('kMake').textContent = make.length;
+	$('kMakeNote').textContent = make.length ? `de ${used.length} preparos usados` : used.length ? 'estoque cobre o período' : '';
+	const batches = make.reduce((s, p) => s + (p.receitas || 0), 0);
+	$('kBatches').textContent = batches ? fx(batches, 1) : '—';
+	$('kBatchesNote').textContent = make.some((p) => p.receitas == null) ? 'preparos sem receita na planilha ficam fora' : 'soma das receitas a fazer';
+	$('kNoVal').textContent = used.filter((p) => !p.validade).length;
+
+	// topo: o que acaba hoje pelo estoque de agora, do que acaba primeiro para o último
+	today = d.today;
+	const soon = used.filter(endsSoon).sort((a, b) => (a.acaba.ja ? -1 : a.acaba.m) - (b.acaba.ja ? -1 : b.acaba.m));
+	$('alert').hidden = !soon.length;
+	$('alert').innerHTML = soon.length ? `<h3>Acaba hoje</h3><ul>${soon.map((p) => `<li><span>${esc(nome(p.name))} <span class="dim">(agora ≈ ${qty(p.agora, p.unit)})</span></span><b>${p.acaba.ja ? 'acabou' : '~' + hora(p.acaba.m)}</b></li>`).join('')}</ul>` : '';
+
+	if (!used.length) {
+		$('rows').innerHTML = `<div class="empty">${d.dias ? 'Nenhum preparo gasto no histórico.' : 'O histórico aparece aqui depois que o contador ler os primeiros dias da Saipos.'}</div>`;
+	} else {
+		$('rows').innerHTML = `<table><thead><tr>
+			<th>Preparo</th>
+			<th class="n hide-md">Média/dia</th>
+			<th class="n hide-sm">Hoje</th>
+			<th class="n hide-sm">Previsão</th>
+			<th class="n">Estoque</th>
+			<th class="n">Produzir</th>
+			<th class="n">Validade</th>
+		</tr></thead><tbody>${used.map(row).join('')}</tbody></table>`;
+		bindInputs();
+	}
+	$('unusedBox').hidden = !unused.length;
+	$('unusedSum').textContent = `${unused.length} preparo${unused.length > 1 ? 's' : ''} sem gasto no histórico`;
+	$('unused').innerHTML = unused.map((p) => `<span>${esc(nome(p.name))}</span>`).join('');
+
+	// maior quantidade primeiro (g e ml juntos; unidades no fim)
+	const sep = (d.separar || []).slice().sort(byAmount);
+	$('sep').innerHTML = !sep.length
+		? '<div class="empty">Nada para separar: nenhuma receita da planilha precisa ser feita.</div>'
+		: `<table><thead><tr><th>Ingrediente</th><th class="n">Quantidade</th><th class="hide-sm">Para</th></tr></thead><tbody>${sep.map((s) => `
+			<tr><td class="name">${esc(nome(s.name))}</td><td class="n">${qty(s.qty, s.unit)}</td><td class="hide-sm dim">${esc(s.para.map(nome).join(', '))}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function row(p) {
+	const u = p.unit;
+	const max = Math.max(...p.history.map((h) => h.qty), 0.0001);
+	const spark = p.history.slice(-35).map((h) => `<i class="${h.partial ? 'today' : h.qty ? 'on' : ''}" style="height:${Math.max(4, h.qty / max * 100).toFixed(0)}%" title="${DOW[h.w]} ${h.lbl}: ${qty(h.qty, u)}"></i>`).join('');
+	const stale = p.estoqueEm && new Date(p.estoqueEm).toDateString() !== new Date().toDateString();
+	const id = encodeURIComponent(p.name);
+	const isOpen = open.has(p.name);
+	return `
+	<tr class="row${isOpen ? ' open' : ''}">
+		<td class="name">
+			<button type="button" class="pname" data-open="${id}">${esc(nome(p.name))}</button>${p.outro ? '<span class="tag">fora da planilha</span>' : ''}
+			<div class="sub">${p.yield ? 'receita rende ' + qty(p.yield, u) : 'sem receita na planilha'}</div>
+			<div class="spark" aria-hidden="true">${spark}</div>
+		</td>
+		<td class="n hide-md">${qty(p.media, u)}</td>
+		<td class="n hide-sm">${qty(p.hoje, u)}</td>
+		<td class="n hide-sm">${qty(p.previsao + p.deOutros, u)}${p.deOutros > 0 ? `<div class="sub">${qty(p.deOutros, u)} em outros preparos</div>` : ''}${p.margem > 0 ? `<div class="sub">+${Math.round(p.margem * 100)}% de margem</div>` : ''}<div class="sub">até ${ddmm(p.ate)}</div></td>
+		<td class="n" data-l="Estoque">
+			<label class="num"><input type="text" inputmode="decimal" enterkeyhint="done" data-name="${id}" data-k="estoque" data-unit="${u}" value="${p.estoque != null ? fx(toBig(p.estoque, u), u === 'un' ? 0 : toBig(p.estoque, u) < 1 ? 3 : 2) : ''}" placeholder="—" aria-label="Estoque de ${esc(nome(p.name))} em ${big(u)}"><small>${big(u)}</small></label>
+			${p.agora != null ? `<div class="sub">agora ≈ <span class="now">${qty(p.agora, u)}</span></div>` : ''}
+			<div class="sub">${p.estoqueEm ? (stale ? '<b style="color:var(--orange)">contado ' + ddmm(p.estoqueEm.slice(0, 10)) + '</b>' : 'contado às ' + new Date(p.estoqueEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })) : 'não contado'}</div>
+			${p.estoque != null ? `<div class="ends${endsSoon(p) ? ' soon' : ''}">${endsText(p)}</div>` : ''}
+		</td>
+		<td class="n" data-l="Produzir">
+			<div class="make${p.produzir > 0.0001 ? '' : ' zero'}">${p.produzir > 0.0001 ? qty(p.produzir, u) : 'nada'}</div>
+			${p.receitas ? `<div class="sub">${fx(p.receitas, p.receitas < 10 ? 1 : 0)} receita${p.receitas >= 1.05 ? 's' : ''}</div>` : ''}
+		</td>
+		<td class="n" data-l="Validade">
+			<label class="num"><input type="text" inputmode="numeric" enterkeyhint="done" data-name="${id}" data-k="validade" value="${p.validade || ''}" placeholder="—" aria-label="Validade de ${esc(nome(p.name))} em dias"><small>dias</small></label>
+			<div class="sub">${p.vence ? 'feito hoje vence ' + ddmm(p.vence) : 'sem validade'}</div>
+		</td>
+	</tr>${isOpen ? `<tr class="detail"><td colspan="7">${detail(p)}</td></tr>` : ''}`;
+}
+
+function detail(p) {
+	const u = p.unit;
+	const max = Math.max(...p.history.map((h) => h.qty), 0.0001);
+	const bars = p.history.map((h) => { const w = h.w; return `<div class="${h.partial ? 'today' : w === 0 || w === 5 || w === 6 ? 'we' : ''}" title="${DOW[w]} ${h.lbl}: ${qty(h.qty, u)}${h.partial ? ' (até agora)' : ''}"><i style="height:${(h.qty / max * 100).toFixed(1)}%"></i></div>`; }).join('');
+	// uma data a cada 7 dias (14 com o histórico longo), contando para trás a partir do último dia
+	const step = p.history.length > 45 ? 14 : 7;
+	const labels = p.history.map((h, i) => `<span>${(p.history.length - 1 - i) % step === 0 ? h.lbl.slice(0, 2) : ''}</span>`).join('');
+	const week = [1, 2, 3, 4, 5, 6, 0].map((w) => `<div><span>${DOW[w]}</span><b>${p.porSemana[w] == null ? '—' : qty(p.porSemana[w], u)}</b></div>`).join('');
+	const n = p.receitas || 0;
+	const recipe = p.items.length
+		? `<h3>${n ? `Receita × ${fx(n, n < 10 ? 1 : 0)} (para ${qty(p.produzir, u)})` : 'Receita (1×, rende ' + qty(p.yield, u) + ')'}</h3>
+			<table class="recipe"><tbody>${p.items.slice().sort(byAmount).map((it) => `<tr><td>${esc(nome(it.name))}${it.preparo ? '<span class="tag">preparo</span>' : ''}</td><td class="n">${qty(it.qty * (n || 1), it.unit || 'un')}</td></tr>`).join('')}</tbody></table>`
+		: '<h3>Receita</h3><p class="hint">Este preparo não tem receita na planilha de precificação. A tela mostra só a quantidade.</p>';
+	return `<div class="det">
+		<div>
+			<h3>Gasto por dia · ${p.history.length} dias</h3>
+			<div class="bars" style="--n:${p.history.length}">${bars}</div>
+			<div class="blabels" style="--n:${p.history.length}">${labels}</div>
+			<div class="week">${week}</div>
+			<p class="hint" style="margin-top: 8px">Média por dia da semana (últimas 4 semanas). Sexta a domingo em laranja forte, hoje em amarelo.</p>
+		</div>
+		<div>${recipe}</div>
+	</div>`;
+}
+
+function bindInputs() {
+	document.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => {
+		const n = decodeURIComponent(b.dataset.open);
+		open.has(n) ? open.delete(n) : open.add(n);
+		render(last);
+	});
+	document.querySelectorAll('.num input').forEach((inp) => {
+		inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); };
+		inp.onchange = async () => {
+			const raw = inp.value.trim().replace(/\./g, '').replace(',', '.');
+			const k = inp.dataset.k;
+			let v = raw === '' ? null : Number(raw);
+			if (v != null && !(v >= 0 && isFinite(v))) { inp.classList.add('bad'); return; }
+			if (v != null && k === 'estoque') v = fromBig(v, inp.dataset.unit);
+			inp.classList.remove('bad', 'saved');
+			try {
+				const { r, j } = await api('POST', { nome: decodeURIComponent(inp.dataset.name), [k]: v });
+				if (r.status === 401) return gate(j);
+				if (!r.ok) { inp.classList.add('bad'); inp.title = j.error || 'não salvou'; return; }
+				inp.classList.add('saved');
+				setTimeout(() => render(j), 400);
+			} catch { inp.classList.add('bad'); }
+		};
+	});
+}
+
+document.querySelectorAll('#cover button').forEach((b) => b.addEventListener('click', async () => {
+	const { r, j } = await api('POST', { cobertura: Number(b.dataset.d) });
+	if (r.status === 401) return gate(j);
+	if (r.ok) render(j);
+}));
+$('gateForm').addEventListener('submit', (e) => {
+	e.preventDefault();
+	pin = $('gatePin').value.trim();
+	store.set('pin', pin);
+	load();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+load();
+</script>
+</body>
+</html>

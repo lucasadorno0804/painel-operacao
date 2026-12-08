@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#212322">
+<meta name="color-scheme" content="dark">
+<title>Atrasos ao vivo</title>
+<link rel="icon" href="assets/badge">
+<style>
+@font-face { font-family: 'Clash'; src: url('assets/ClashGrotesk-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+:root {
+	--ink: #212322; --ink-2: #2a2c2b; --ink-3: #353836; --orange: #E56910; --off: #F4EFE6;
+	--sand: #F2E4CB; --yellow: #FFCD00; --muted: #9a968e; --line: #3d403e; --ok: #3fbf6a; --red: #e5484d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { background: var(--ink); color: var(--off); min-height: 100vh; font: 16px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left)); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+header img { height: 30px; min-width: 0; max-width: 40%; object-fit: contain; object-position: left; }
+header nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+header a { white-space: nowrap; color: var(--sand); font-size: 14px; text-decoration: none; border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; touch-action: manipulation; }
+@media (hover: hover) and (pointer: fine) { header a:hover { border-color: var(--sand); } }
+h1 { font-family: 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 30px; line-height: 1.1; margin-bottom: 6px; }
+h2 { font-family: 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .1em; font-size: 15px; color: var(--orange); margin-bottom: 12px; }
+.lead { color: var(--muted); margin-bottom: 20px; }
+.live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 6px; vertical-align: 1px; animation: pulse 2s infinite; }
+.live.off { background: var(--orange); animation: none; }
+@keyframes pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .live { animation: none; } }
+
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.kpi span { display: block; font-size: 13px; color: var(--sand); }
+.kpi b { display: block; font: 700 44px/1.1 'Clash', sans-serif; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.kpi.bad b { color: var(--orange); }
+.kpi.warn b { color: var(--yellow); }
+.kpi.good b { color: var(--ok); }
+
+.cols { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.cols span { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+.cols b { color: var(--off); font-variant-numeric: tabular-nums; }
+
+section { margin-bottom: 22px; }
+.list { display: grid; gap: 10px; }
+.card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; background: var(--ink-2); border: 1px solid var(--line); border-left: 6px solid var(--orange); border-radius: 12px; padding: 14px 16px; }
+.card.quase { border-left-color: var(--yellow); }
+.card .num { grid-row: span 2; font: 700 34px/1 'Clash', sans-serif; font-variant-numeric: tabular-nums; }
+.card .what { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.card .where { font-size: 13px; color: var(--muted); }
+.card .late { grid-row: span 2; text-align: right; font: 700 26px/1.1 'Clash', sans-serif; color: var(--orange); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.card.quase .late { color: var(--yellow); }
+.card .late small { display: block; font: 400 12px/1.3 system-ui, sans-serif; color: var(--muted); }
+.why { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.why span { font-size: 13px; border-radius: 999px; padding: 3px 10px; background: #E5691022; border: 1px solid #E5691066; color: var(--sand); }
+.why span.driver { background: #e5484d22; border-color: #e5484d88; }
+.why span.forgot { background: #9a968e22; border-color: var(--line); }
+
+.ok { background: #3fbf6a14; border: 1px solid #3fbf6a55; border-radius: 14px; padding: 28px 20px; text-align: center; font: 700 22px/1.3 'Clash', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--ok); }
+.note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.err { background: #E5691018; border: 1px solid #E5691066; color: var(--sand); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; }
+[hidden] { display: none !important; }
+
+@media (pointer: coarse) { header a { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (max-width: 620px) {
+	h1 { font-size: 24px; }
+	.kpi { padding: 12px; }
+	.kpi b { font-size: 32px; }
+	.card { grid-template-columns: auto minmax(0, 1fr); }
+	.card .late { grid-row: auto; grid-column: 2; text-align: left; font-size: 20px; }
+	.card .num { font-size: 28px; grid-row: span 3; }
+	.why { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+	header { flex-wrap: wrap; gap: 12px; }
+	header img { max-width: 60%; height: 26px; }
+	header nav { width: 100%; justify-content: flex-start; }
+	header nav a { flex: 1; justify-content: center; }
+}
+
+/* menu igual em todas as telas: a tela atual em laranja; em tela estreita vai para a linha de baixo, 3 por linha */
+header nav a[aria-current="page"] { background: var(--orange); border-color: var(--orange); color: var(--ink); font-weight: 600; }
+@media (max-width: 1000px) {
+	header { flex-wrap: wrap; }
+	header nav { width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+	header nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+	header nav a { justify-content: center; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+	<header>
+		<img src="assets/logo" alt="">
+		<nav aria-label="Telas do contador"><a href="/">Contador</a><a href="/atrasos" aria-current="page">Atrasos</a><a href="/preparos">Preparos</a><a href="/insumos">Insumos</a><a href="/comissao">Comissão</a><a href="/ajustes">Ajustes</a></nav>
+	</header>
+
+	<h1>Atrasos ao vivo</h1>
+	<p class="lead" id="lead">Lendo o quadro de pedidos…</p>
+	<div class="err" id="err" hidden></div>
+
+	<div class="kpis">
+		<div class="kpi" id="kLateBox"><span>Atrasados agora</span><b id="kLate">—</b></div>
+		<div class="kpi" id="kSoonBox"><span>Quase no limite</span><b id="kSoon">—</b></div>
+		<div class="kpi"><span>Pedidos abertos</span><b id="kOpen">—</b></div>
+	</div>
+	<div class="cols" id="cols"></div>
+
+	<section>
+		<h2>Atrasados</h2>
+		<div class="list" id="late"></div>
+	</section>
+	<section id="soonBox" hidden>
+		<h2>Quase no limite</h2>
+		<div class="list" id="soon"></div>
+	</section>
+	<p class="note">Atrasado: passou do horário prometido ao cliente, passou do limite da coluna cadastrado na Saipos, o entregador do app já chegou e o pedido não ficou pronto, ou está parado há mais de 90 min. Quase: faltam 5 min ou menos para o horário prometido e o pedido ainda está em preparo.</p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// minutos → "8 min", "1h22"
+const dur = (m) => { m = Math.max(0, Math.round(m)); return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0'); };
+const hm = (iso) => (iso ? new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '');
+let timer = null;
+
+const WHY = {
+	prometido: (m, x) => `<span>${dur(m.min)} depois do prometido (${hm(x.promised)})</span>`,
+	coluna: (m, x) => `<span>${dur(m.min)} acima do limite da coluna (${x.limit} min)</span>`,
+	entregador: (m) => `<span class="driver">entregador do app esperando${m.min >= 1 ? ' há ' + dur(m.min) : ''}</span>`,
+	esquecido: () => `<span class="forgot">parado há muito tempo — falta marcar a etapa?</span>`,
+};
+
+function card(x, quase) {
+	const where = [x.channel, x.store].filter(Boolean).map(esc).join(' · ') || 'Pedido';
+	const late = quase
+		? `faltam ${dur(-x.prometido)}<small>prometido ${hm(x.promised)}</small>`
+		: `+${dur(x.gravidade)}<small>${x.promised ? 'prometido ' + hm(x.promised) : 'sem horário prometido'}</small>`;
+	return `<div class="card${quase ? ' quase' : ''}">
+		<div class="num">#${esc(x.number)}</div>
+		<div class="what">${esc(x.status)} há ${dur(x.naColuna)}</div>
+		<div class="late">${late}</div>
+		<div class="where">${where} · pedido há ${dur(x.total)}</div>
+		${quase ? '' : `<div class="why">${x.motivos.map((m) => WHY[m.tipo](m, x)).join('')}</div>`}
+	</div>`;
+}
+
+function render(d) {
+	const read = d.at ? new Date(d.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : null;
+	const old = d.at && Date.now() - Date.parse(d.at) > 2 * 60e3;
+	$('lead').innerHTML = read
+		? `<span class="live${old ? ' off' : ''}"></span>Quadro de pedidos da Saipos lido às ${read}${old ? ' (leitura antiga)' : ''} · atualiza sozinho`
+		: '<span class="live off"></span>Aguardando a primeira leitura do quadro de pedidos…';
+	$('err').hidden = !d.error;
+	$('err').textContent = d.error ? 'Quadro de pedidos: ' + d.error : '';
+	const late = d.atrasados || [], soon = d.quase || [];
+	$('kLate').textContent = d.at ? late.length : '—';
+	$('kSoon').textContent = d.at ? soon.length : '—';
+	$('kOpen').textContent = d.at ? d.abertos : '—';
+	$('kLateBox').className = 'kpi ' + (late.length ? 'bad' : 'good');
+	$('kSoonBox').className = 'kpi ' + (soon.length ? 'warn' : '');
+	$('cols').innerHTML = (d.colunas || []).map((c) => `<span>${esc(c.name)} <b>${c.abertos}</b>${c.limit ? ` · limite ${c.limit} min` : ''}</span>`).join('');
+	$('late').innerHTML = !d.at ? '' : late.length ? late.map((x) => card(x, false)).join('') : '<div class="ok">Nenhum pedido atrasado agora</div>';
+	$('soonBox').hidden = !soon.length;
+	$('soon').innerHTML = soon.map((x) => card(x, true)).join('');
+	document.title = late.length ? `(${late.length}) Atrasos ao vivo` : 'Atrasos ao vivo';
+}
+
+async function load() {
+	clearTimeout(timer);
+	try {
+		const r = await fetch('/api/atrasos', { cache: 'no-store' });
+		render(await r.json());
+	} catch {
+		$('lead').innerHTML = '<span class="live off"></span>Sem conexão com o contador. Tentando de novo…';
+	}
+	timer = setTimeout(load, 15000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+load();
+</script>
+</body>
+</html>
