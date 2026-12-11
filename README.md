@@ -1,6 +1,6 @@
 # Painel da operação
 
-**Versão 2.6.1** · [histórico de versões](CHANGELOG.md)
+**Versão 2.6.2** · [histórico de versões](CHANGELOG.md)
 
 Painel da operação para restaurantes que usam a **Saipos** (sistema de PDV e delivery). Ele lê os relatórios da Saipos e mostra em telas simples o que a loja precisa ver ao longo do dia:
 
@@ -15,7 +15,7 @@ Ele roda num computador da loja, sem banco de dados e sem serviço pago. É um s
 | Endereço | Para quem | O que mostra |
 |---|---|---|
 | `/` | TV do salão e da cozinha | Contador de pedidos (ou itens) ao vivo, contadores por categoria, meta com som e faixa de atrasos |
-| `/painel` | TV da operação | Tudo em uma tela: atrasos da cozinha (só delivery), pedidos feitos, delivery, balcão, meta com comemoração em tela cheia (os grafismos da marca caem, se a pasta `marca/grafismos` existir) e valor do ponto (aproximado). Botão "Sair do painel" aparece ao mexer o mouse |
+| `/painel` | TV da operação | Tudo em uma tela: atrasos da cozinha (só delivery), pedidos feitos, delivery (com balcão), salão, meta com comemoração em tela cheia (os grafismos da marca caem, se a pasta `marca/grafismos` existir) e valor do ponto (aproximado). Botão "Sair do painel" aparece ao mexer o mouse |
 | `/atrasos` | Cozinha e expedição | Pedidos de delivery atrasados agora: passou do horário prometido, passou do limite da coluna, entregador do app esperando ou pedido parado |
 | `/preparos` | Cozinha | Quanto produzir de cada preparo (molhos, picles, pulled pork…), estoque de agora e "acaba por volta das 20h" |
 | `/insumos` | Gestão (PIN) | Consumo de insumos pelas fichas técnicas, custo e CMV, com filtro por categoria e produto |

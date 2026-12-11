@@ -8,7 +8,7 @@
 <title>Painel da operação</title>
 <link rel="icon" href="assets/badge">
 <style>
-/* Painel em uma tela: atrasos, pedidos feitos, delivery, balcão, meta e valor do ponto juntos. Escala pela tela (TV, notebook, celular). */
+/* Painel em uma tela: atrasos, pedidos feitos, delivery, salão, meta e valor do ponto juntos. Escala pela tela (TV, notebook, celular). */
 @font-face { font-family: 'Clash'; src: url('assets/ClashGrotesk-Bold.otf') format('opentype'); font-weight: 700; font-display: block; }
 :root { --ink: #212322; --ink-2: #2a2c2b; --ink-3: #353836; --orange: #E56910; --off: #F4EFE6; --sand: #F2E4CB; --yellow: #FFCD00; --muted: #9a968e; --line: #3d403e; --ok: #3fbf6a; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -131,7 +131,7 @@ footer { display: flex; flex-wrap: wrap; gap: .4em .8em; align-items: center; mi
 			<div class="box big"><div class="tag">Pedidos feitos</div><b id="nPedidos">—</b></div>
 			<div class="duo">
 				<div class="box"><div class="tag">Delivery</div><b id="nDelivery">—</b></div>
-				<div class="box"><div class="tag">Balcão</div><b id="nBalcao">—</b></div>
+				<div class="box"><div class="tag">Salão</div><b id="nSalao">—</b></div>
 			</div>
 			<div class="box meta" id="meta">
 				<div class="tag" id="metaTag">Meta</div>
@@ -245,14 +245,14 @@ async function loadAtrasos() {
 	setTimeout(loadAtrasos, 2000);
 }
 
-// ---------- pedidos, delivery, balcão e meta ----------
+// ---------- pedidos, delivery, salão e meta ----------
 async function loadContagem() {
 	try {
 		const d = await (await fetch('/api/count', { cache: 'no-store' })).json();
 		const t = (d.orders && d.orders.byType) || {};
 		const feitos = d.orders ? d.orders.count : d.total;
 		if (feitos != null) rolar('nPedidos', feitos);
-		if (d.orders) { rolar('nDelivery', t.delivery || 0); rolar('nBalcao', t.balcao || 0); }
+		if (d.orders) { rolar('nDelivery', (t.delivery || 0) + (t.balcao || 0)); rolar('nSalao', (t.mesa || 0) + (t.ficha || 0)); }
 		if (d.title) $('titulo').textContent = d.title;
 		// a meta segue o que está nos ajustes: só delivery (entrega + balcão, como o contador), só salão ou tudo
 		const escopo = d.goalScope;

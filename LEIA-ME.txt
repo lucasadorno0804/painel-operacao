@@ -158,7 +158,7 @@ Na TV do contador aparece uma faixa laranja quando há atraso.
 
 PAINEL EM UMA TELA (http://localhost:3000/painel)
 Tela para a TV da operação, com tudo junto: atrasos da cozinha (só delivery) à
-esquerda; à direita, pedidos feitos, delivery, balcão, a meta e o valor do ponto
+esquerda; à direita, pedidos feitos, delivery (com a retirada no balcão), salão, a meta e o valor do ponto
 (que é aproximado). O valor do ponto some se ainda não foi calculado.
 Ao bater a meta, a tela vira uma comemoração em tela cheia por uns 10 segundos
 ("META BATIDA!", o número da meta subindo, "+N acima" ao vivo e os dois sons). No lugar

@@ -8,6 +8,9 @@ O número segue `MAIOR.MENOR.CORREÇÃO`:
 
 A versão 2.4.0 contou as funções entregues até ali. A partir dela, cada mudança entra neste arquivo.
 
+## 2.6.2 — Salão no painel
+- No `/painel`, o quadro de **Balcão** deu lugar ao de **Salão** (mesa + ficha). O **Delivery** passou a somar delivery + retirada no balcão, como no contador.
+
 ## 2.6.1 — Painel em uma tela (/painel)
 - A tela **/tv**, que alternava, foi **removida**. No lugar entrou o **/painel**, com tudo junto: atrasos da cozinha (só delivery), pedidos feitos, delivery, balcão, meta e valor do ponto (aproximado).
 - Botão "Sair do painel" (aparece ao mexer o mouse, volta ao contador) e o cursor do mouse sempre visível.
