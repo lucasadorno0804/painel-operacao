@@ -721,7 +721,7 @@ http
 			return res.end(fs.readFileSync(path.join(__dirname, 'grupos.js')));
 		}
 
-		const file = path.normalize(path.join(PUBLIC, url.pathname === '/' ? 'index.html' : url.pathname === '/ajustes' ? 'ajustes.html' : url.pathname === '/insumos' ? 'insumos.html' : url.pathname === '/preparos' ? 'preparos.html' : url.pathname === '/atrasos' ? 'atrasos.html' : url.pathname === '/comissao' ? 'comissao.html' : url.pathname === '/ponto' ? 'ponto.html' : url.pathname === '/coletor' ? 'coletor.html' : url.pathname));
+		const file = path.normalize(path.join(PUBLIC, url.pathname === '/' ? 'index.html' : url.pathname === '/ajustes' ? 'ajustes.html' : url.pathname === '/insumos' ? 'insumos.html' : url.pathname === '/preparos' ? 'preparos.html' : url.pathname === '/atrasos' ? 'atrasos.html' : url.pathname === '/comissao' ? 'comissao.html' : url.pathname === '/tv' ? 'tv.html' : url.pathname === '/ponto' ? 'ponto.html' : url.pathname === '/coletor' ? 'coletor.html' : url.pathname));
 		if (!file.startsWith(PUBLIC)) {
 			res.writeHead(403).end();
 			return;

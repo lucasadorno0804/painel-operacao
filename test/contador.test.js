@@ -509,3 +509,56 @@ test('coletor: agenda de fontes com prioridade, orçamento por volta e espaçame
 	assert.deepStrictEqual(esperas, [3000]);
 	assert.strictEqual(a.estado().find((f) => f.id === 'lenta').consultas, 1);
 });
+
+test('atrasos: marca o que está em preparo (a TV mostra só esses em destaque)', () => {
+	const { analyze } = require('../atrasos');
+	const now = Date.parse('2026-12-04T20:00:00Z');
+	const ago = (m) => new Date(now - m * 60e3).toISOString();
+	const statuses = [
+		{ id: 1, name: 'Em preparo', order: 1, limit: 30, finished: false, type: 'Produção' },
+		{ id: 2, name: 'Saiu para entrega', order: 2, limit: 40, finished: false, type: 'Entrega' },
+	];
+	const sales = [
+		{ number: 1, status: 1, createdAt: ago(40), promised: ago(5), history: [{ at: ago(35), status: 1 }] },
+		{ number: 2, status: 2, createdAt: ago(70), promised: ago(10), history: [{ at: ago(50), status: 2 }] },
+	];
+	const r = analyze({ at: 'x', statuses, sales }, now);
+	const f = (n) => r.atrasados.find((x) => x.number === n);
+	assert.strictEqual(f(1).emPreparo, true);
+	assert.strictEqual(f(2).emPreparo, false);
+});
+
+test('painel /tv: agenda pelo relógio (atrasos, contador a cada 2 min, ponto a cada 10 min)', () => {
+	const { tela } = require('../public/agenda-tv.js');
+	const base = Date.parse('2026-12-04T12:00:00Z'); // minuto cheio, múltiplo de 10
+	const at = (min, seg) => tela(base + (min * 60 + seg) * 1000).tela;
+	assert.strictEqual(at(0, 5), 'ponto');       // minuto 10 ganha do contador
+	assert.strictEqual(at(0, 59), 'ponto');      // o ponto fica 1 minuto
+	assert.strictEqual(at(1, 5), 'atrasos');     // acabou o ponto; o contador desta rodada fica de fora
+	assert.strictEqual(at(2, 5), 'contador');    // a cada 2 min, por 1 minuto
+	assert.strictEqual(at(2, 59), 'contador');
+	assert.strictEqual(at(3, 5), 'atrasos');
+	assert.strictEqual(at(4, 30), 'contador');
+	assert.strictEqual(at(5, 30), 'atrasos');
+	assert.strictEqual(at(10, 1), 'ponto');
+	// sem valor do ponto, a rodada do ponto vira contador/atrasos
+	assert.strictEqual(tela(base + 5000, { ponto: false }).tela, 'contador');
+	// escala 60: cada minuto vira 1 segundo (para testar a tela depressa)
+	const rapido = (ms) => tela(base + ms, { escala: 60, contadorSeg: 20, pontoSeg: 30 });
+	assert.strictEqual(rapido(0).tela, 'ponto');
+	assert.strictEqual(rapido(500).tela, 'atrasos');
+	assert.strictEqual(rapido(2000).tela, 'contador');
+	assert.ok(rapido(2100).restam > 0);
+});
+
+test('atrasos: só delivery (balcão, mesa e ficha ficam de fora)', () => {
+	const { analyze } = require('../atrasos');
+	const now = Date.parse('2026-12-04T20:00:00Z');
+	const ago = (m) => new Date(now - m * 60e3).toISOString();
+	const statuses = [{ id: 1, name: 'Em preparo', order: 1, limit: 30, finished: false, type: 'Produção' }];
+	const late = (number, type) => ({ number, type, status: 1, createdAt: ago(60), promised: ago(20), history: [{ at: ago(50), status: 1 }] });
+	const r = analyze({ at: 'x', statuses, sales: [late(1, 1), late(2, 2), late(3, 3), late(4, 4), late(5, undefined)] }, now);
+	assert.deepStrictEqual(r.atrasados.map((x) => x.number).sort(), [1, 5]);
+	assert.strictEqual(r.abertos, 2);
+	assert.strictEqual(r.colunas[0].abertos, 2);
+});

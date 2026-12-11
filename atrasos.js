@@ -3,6 +3,7 @@
 // kanban: { at, statuses: [{ id, name, order, limit, finished, type }], sales: [{ number, status, createdAt,
 //           promised, maxPrep, channel, store, deliveryBy, driverStatus, driverAt, history: [{ at, status }] }] }
 //
+// Só pedidos de delivery (entrega): retirada no balcão, mesa e ficha não entram, nem na contagem de abertos.
 // Um pedido aberto (fora de "Entregue" e "Cancelado") entra na lista quando:
 //   prometido  — passou do horário prometido ao cliente ("Entrega para")
 //   coluna     — está na coluna há mais tempo que o limite cadastrado na Saipos (ex. Em preparo 30 min)
@@ -13,6 +14,9 @@
 const MIN = 60e3;
 const QUASE_MIN = 5;
 const ESQUECIDO_MIN = 90;
+
+// tipos de venda da Saipos que ficam fora dos atrasos: 2 = balcão (retirada), 3 = mesa, 4 = ficha. Só 1 = entrega entra.
+const FORA = new Set([2, 3, 4]);
 
 const t = (s) => (s ? Date.parse(s) : NaN);
 
@@ -29,6 +33,7 @@ function analyze(kanban, now = Date.now()) {
 	for (const x of kanban.sales || []) {
 		const st = byId.get(x.status);
 		if (closed(st)) continue;
+		if (FORA.has(Number(x.type))) continue; // só delivery (entrega): sem retirada no balcão, mesa nem ficha
 		abertos++;
 		porColuna.set(st.id, (porColuna.get(st.id) || 0) + 1);
 		// desde quando está nesta coluna: a última vez que o histórico mostra esta etapa; senão, a criação
@@ -50,6 +55,7 @@ function analyze(kanban, now = Date.now()) {
 			channel: x.channel || null,
 			store: x.store || null,
 			status: st.name,
+			emPreparo: !!producing(st),
 			limit: st.limit || null,
 			naColuna,
 			total,

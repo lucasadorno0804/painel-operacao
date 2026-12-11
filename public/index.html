@@ -274,9 +274,14 @@ button:active:not(:disabled), header a:active, .ghost:active, .fchip:active { tr
 .menu a:focus-visible { outline: 2px solid var(--orange); }
 @media (hover: hover) and (pointer: fine) { .menu a:hover { background: #ffffff12; color: var(--orange); } }
 @media (pointer: coarse) { .menu a { min-height: 44px; font-size: 16px; } }
+
+/* dentro do painel /tv (?embed=1): sem botões, menu, som nem barra de atrasos */
+.embed .right, .embed .late-bar, .embed .sound-check { display: none !important; }
+.embed, .embed * { cursor: none !important; }
 </style>
 </head>
 <body>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
 <div class="sunburst"></div>
 <div class="stage">
 	<header>
@@ -291,7 +296,7 @@ button:active:not(:disabled), header a:active, .ghost:active, .fchip:active { tr
 				<button class="gear" id="menuBtn" type="button" title="Outras telas" aria-label="Outras telas do contador" aria-expanded="false" aria-controls="menu">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
 				</button>
-				<nav class="menu" id="menu" aria-label="Telas do contador" hidden><a href="/atrasos">Atrasos ao vivo</a><a href="/preparos">Preparos da cozinha</a><a href="/insumos">Consumo de insumos</a><a href="/ponto.html">Valor do ponto (TV)</a><a href="/comissao">Comissão (alterar pontos)</a><a href="/coletor">Saúde do coletor</a><a href="/ajustes">Ajustes</a></nav>
+				<nav class="menu" id="menu" aria-label="Telas do contador" hidden><a href="/atrasos">Atrasos ao vivo</a><a href="/preparos">Preparos da cozinha</a><a href="/insumos">Consumo de insumos</a><a href="/ponto.html">Valor do ponto (TV)</a><a href="/comissao">Comissão (alterar pontos)</a><a href="/coletor">Saúde do coletor</a><a href="/tv">Painel que alterna</a><a href="/ajustes">Ajustes</a></nav>
 			</div>
 			<a class="gear" href="/ajustes" title="Ajustes" aria-label="Ajustes do contador">
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -479,7 +484,7 @@ function confetti(ms) {
 	})(performance.now());
 }
 
-function renderGoal(total, goal, scopeName) {
+function renderGoal(total, goal, scopeName, quiet) {
 	const pct = Math.min(100, (total / goal) * 100);
 	$('fill').style.width = pct + '%';
 	$('pct').textContent = (pct >= 100 ? 100 : Math.floor(pct)) + '%';
@@ -493,7 +498,7 @@ function renderGoal(total, goal, scopeName) {
 	// comemora só quando passa da meta com a tela aberta (recarregar com a meta já batida não repete)
 	// trocar o período (ou virar o dia) não comemora: só passar da meta dentro do mesmo período
 	const key = goal + '|' + (scopeName || '') + '|' + rangeKey;
-	if (goalWas.key === key && goalWas.left > 0 && left === 0) celebrateGoal(goal, scopeName);
+	if (!quiet && goalWas.key === key && goalWas.left > 0 && left === 0) celebrateGoal(goal, scopeName);
 	goalWas = { key, left };
 	$('ticks').innerHTML = [0, .25, .5, .75, 1].map((f) => `<span>${fmt(Math.round(goal * f))}</span>`).join('');
 }
@@ -584,6 +589,7 @@ function orderCards(data) {
 	];
 }
 
+const EMBED = /[?&]embed=1/.test(location.search);
 let unitLabel = 'Itens vendidos';
 let rangeKey = null;
 async function tick() {
@@ -613,13 +619,15 @@ async function tick() {
 		renderCats(cats);
 		document.body.classList.toggle('has-cats', cats.length > 0);
 		document.body.classList.toggle('only-cats', cats.length > 0 && data.hasProducts === false);
-		const goalOn = data.goalEnabled !== false && data.goal > 0;
+		// no painel /tv (?embed=1) a meta aparece mesmo com o aviso da meta desligado nos ajustes, só para mostrar (sem comemoração)
+		const quiet = EMBED && data.goalEnabled === false;
+		const goalOn = (data.goalEnabled !== false || EMBED) && data.goal > 0;
 		document.body.classList.toggle('no-goal', !goalOn);
 		if (goalOn) {
 			// meta só do delivery ou só do salão: usa o número do cartão; senão, o total
 			const scope = data.mainCount === 'pedidos' && data.orders && data.goalScope;
 			const card = (scope === 'delivery' || scope === 'salao') && cats.find((c) => c.id === 'pedidos-' + scope);
-			renderGoal(card ? card.total : current, data.goal, card ? card.name : '');
+			renderGoal(card ? card.total : current, data.goal, card ? card.name : '', quiet);
 		}
 		else document.body.classList.remove('done');
 		const t = new Date(data.updatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -720,7 +728,7 @@ async function lateTick() {
 	} catch {}
 }
 lateTick();
-setInterval(lateTick, 15000);
+setInterval(lateTick, 5000);
 // ---------- menu das outras telas ----------
 (() => {
 	const btn = document.getElementById('menuBtn'), menu = document.getElementById('menu');

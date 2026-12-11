@@ -8,6 +8,15 @@ O número segue `MAIOR.MENOR.CORREÇÃO`:
 
 A versão 2.4.0 contou as funções entregues até ali. A partir dela, cada mudança entra neste arquivo.
 
+## 2.6.0 — Painel que alterna (/tv)
+- Nova tela **/tv** para a TV da cozinha: fica nos atrasos em preparo, mostra o contador com a meta por 1 minuto a cada 2 minutos e o valor do ponto por 1 minuto a cada 10 minutos. A escolha vem do relógio, então várias TVs ficam sincronizadas. Sem atrasos, mostra "Cozinha em dia".
+- O valor do ponto passou a dizer que é **aproximado** ("cada ponto vale cerca de"), também em `/ponto.html`.
+- A meta aparece no contador dentro do `/tv`, mesmo com o aviso da meta desligado nos ajustes (sem comemoração).
+- Atrasos só de **delivery**: retirada no balcão, mesa e ficha saíram de `/atrasos`, da barra do contador e do `/tv`.
+- Atrasos mais rápidos: o quadro da Saipos é lido a cada 5 s num laço próprio e a aba é recarregada a cada 20 s (`quadroSeg`), em vez de a cada 3 minutos. As telas consultam a cada 5 s.
+- `atrasos.js` passou a marcar quais pedidos estão em preparo (`emPreparo`).
+- Link "Painel" no menu das telas. Novos testes: 35 no total.
+
 ## 2.5.0 — Versão genérica
 - O projeto passou a se chamar **Painel da operação**, sem o nome de uma loja.
 - A marca virou configuração local: logo, badge e ícone na pasta `marca/`, fora do repositório. Sem ela, as telas usam uma marca neutra.

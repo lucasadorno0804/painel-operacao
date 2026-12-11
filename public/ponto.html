@@ -92,9 +92,14 @@ footer { display: grid; gap: 1em; animation: up 1s cubic-bezier(.16,1,.3,1) .6s 
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* dentro do painel /tv (?embed=1): sem botões, menu, som nem barra de atrasos */
+.embed .right, .embed .late-bar, .embed .sound-check { display: none !important; }
+.embed, .embed * { cursor: none !important; }
 </style>
 </head>
 <body>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
 <div class="sunburst"></div>
 <div class="glow"></div>
 <canvas id="sparks"></canvas>
@@ -138,7 +143,7 @@ function rising(el, text) {
 	el.innerHTML = '';
 	[...text].forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.style.setProperty('--i', i); el.appendChild(s); });
 }
-rising($('label'), 'Cada ponto vale');
+rising($('label'), 'Cada ponto vale cerca de');
 
 // ---------- faíscas e anel (impacto) ----------
 const cv = $('sparks'), cx = cv.getContext('2d');
@@ -214,7 +219,7 @@ function render(d) {
 	$('live').classList.toggle('off', !hm);
 	$('status').textContent = hm ? 'Ao vivo · ' + hm : 'aguardando a Saipos';
 	const running = c.end >= d.today;
-	$('sub').textContent = c.valor == null ? (c.lidoEm ? 'falta a quantidade de pontos do ciclo' : 'lendo a Saipos…') : running ? 'parcial · o valor sobe até o fim do ciclo' : 'ciclo fechado';
+	$('sub').textContent = c.valor == null ? (c.lidoEm ? 'falta a quantidade de pontos do ciclo' : 'lendo a Saipos…') : running ? 'valor aproximado · parcial, sobe até o fim do ciclo' : 'valor aproximado · ciclo fechado';
 	$('cycle').textContent = `Ciclo ${ddmm(c.start)} → ${ddmm(c.end)}`;
 	// andamento do ciclo pelos dias
 	const day = (s) => Date.parse(s + 'T12:00:00Z');

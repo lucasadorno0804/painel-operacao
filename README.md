@@ -1,6 +1,6 @@
 # Painel da operação
 
-**Versão 2.5.0** · [histórico de versões](CHANGELOG.md)
+**Versão 2.6.0** · [histórico de versões](CHANGELOG.md)
 
 Painel da operação para restaurantes que usam a **Saipos** (sistema de PDV e delivery). Ele lê os relatórios da Saipos e mostra em telas simples o que a loja precisa ver ao longo do dia:
 
@@ -15,7 +15,8 @@ Ele roda num computador da loja, sem banco de dados e sem serviço pago. É um s
 | Endereço | Para quem | O que mostra |
 |---|---|---|
 | `/` | TV do salão e da cozinha | Contador de pedidos (ou itens) ao vivo, contadores por categoria, meta com som e faixa de atrasos |
-| `/atrasos` | Cozinha e expedição | Pedidos atrasados agora: passou do horário prometido, passou do limite da coluna, entregador do app esperando ou pedido parado |
+| `/tv` | TV da cozinha (painel que alterna) | Atrasos em preparo na maior parte do tempo; o contador com a meta (1 min a cada 2 min) e o valor do ponto (1 min a cada 10 min) entram pelo relógio, então várias TVs ficam sincronizadas |
+| `/atrasos` | Cozinha e expedição | Pedidos de delivery atrasados agora: passou do horário prometido, passou do limite da coluna, entregador do app esperando ou pedido parado |
 | `/preparos` | Cozinha | Quanto produzir de cada preparo (molhos, picles, pulled pork…), estoque de agora e "acaba por volta das 20h" |
 | `/insumos` | Gestão (PIN) | Consumo de insumos pelas fichas técnicas, custo e CMV, com filtro por categoria e produto |
 | `/comissao` | Equipe | Valor de cada ponto da comissão; alterar os pontos pede PIN |
@@ -105,7 +106,7 @@ Ficam só no computador da loja (ver `.gitignore`):
 npm test
 ```
 
-São 32 testes, com o executor de testes que já vem no Node (`node --test`). Eles cobrem as contas: consumo pelas fichas, combos e remoções, CMV, previsão e estoque dos preparos, atrasos, comissão e a agenda do coletor.
+São 35 testes, com o executor de testes que já vem no Node (`node --test`). Eles cobrem as contas: consumo pelas fichas, combos e remoções, CMV, previsão e estoque dos preparos, atrasos, comissão e a agenda do coletor.
 
 ## Levar para outro computador
 
@@ -122,7 +123,7 @@ contagem.js      contagem por produto e categoria, período
 grupos.js        produtos iguais com nomes diferentes
 fichas.js        planilha de precificação, fichas técnicas e consumo
 preparos.js      previsão, estoque e produção dos preparos
-atrasos.js       pedidos atrasados no quadro da Saipos
+atrasos.js       pedidos atrasados no quadro da Saipos (só delivery)
 comissao.js      ciclo e valor do ponto
 auth.js          PIN e acesso local
 tunnel.js        link de fora (Cloudflare Tunnel)

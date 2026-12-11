@@ -422,10 +422,26 @@ async function cycle(cfg) {
 // principal: lida em toda volta (contagem da TV) · secundária: quando chega a hora, se sobrar tempo
 agenda.registrar({ id: 'itens', nome: 'Itens vendidos (contagem da TV)', principal: true, cadaMs: (cfg) => Math.max(5, (cfg && cfg.everySeconds) || 15) * 1000 });
 agenda.registrar({ id: 'pedidos', nome: 'Vendas por período (pedidos)', principal: true, cadaMs: (cfg) => Math.max(5, (cfg && cfg.everySeconds) || 15) * 1000, ativa: (cfg) => !!cfg && countsOrders(cfg) });
-agenda.registrar({ id: 'quadro', nome: 'Quadro de pedidos (atrasos ao vivo)', cadaMs: () => 15e3 });
+// o quadro tem laço próprio (rápido, fora da volta de 15 s da contagem): ver lerQuadro / start()
+agenda.registrar({ id: 'quadro', nome: 'Quadro de pedidos (atrasos ao vivo)', cadaMs: () => 5e3 });
 agenda.registrar({ id: 'historico', nome: 'Histórico diário (preparos)', cadaMs: () => 15e3 });
 agenda.registrar({ id: 'comissao', nome: 'Resumo de vendas (comissão)', cadaMs: () => 60e3 });
 agenda.registrar({ id: 'memoria', nome: 'Memória das abas', cadaMs: () => 60e3 });
+
+// Lê o quadro de pedidos para os atrasos. Roda num laço próprio (a cada 5 s), separado da volta da contagem.
+async function lerQuadro() {
+	try {
+		state.kanban = { at: new Date().toISOString(), ...(await readKanban()) };
+		state.kanbanError = null;
+	} catch (err) {
+		const msg = String(err.message).split(String.fromCharCode(10))[0];
+		if (state.kanbanError !== msg) log('quadro de pedidos: ' + msg);
+		state.kanbanError = msg;
+		if (kanbanPage) await kanbanPage.close().catch(() => {});
+		kanbanPage = null;
+		throw err;
+	}
+}
 
 function leitores(cfg, today) {
 	return {
@@ -434,19 +450,6 @@ function leitores(cfg, today) {
 			await comissao(today);
 			// sem contar pedidos, a aba do resumo só serve à comissão: fecha para não ocupar memória
 			if (!countsOrders(cfg) && ordersPage) { await ordersPage.close().catch(() => {}); ordersPage = null; }
-		},
-		quadro: async () => {
-			try {
-				state.kanban = { at: new Date().toISOString(), ...(await readKanban()) };
-				state.kanbanError = null;
-			} catch (err) {
-				const msg = String(err.message).split(String.fromCharCode(10))[0];
-				if (state.kanbanError !== msg) log('quadro de pedidos: ' + msg);
-				state.kanbanError = msg;
-				if (kanbanPage) await kanbanPage.close().catch(() => {});
-				kanbanPage = null;
-				throw err;
-			}
 		},
 		// memória JavaScript de cada aba aberta (o que cada página da Saipos ocupa) e do próprio contador
 		memoria: async () => {
@@ -497,19 +500,32 @@ function start(cfg) {
 			await sleep(Math.max(5, cfg.everySeconds) * 1000);
 		}
 	})();
+	// atrasos ao vivo: lê o quadro a cada 5 s (só memória da aba) e recarrega a aba a cada quadroSeg (20 s)
+	kanbanReloadMs = Math.max(10, Number(cfg.quadroSeg) || 20) * 1000;
+	(async function loopQuadro() {
+		while (true) {
+			if (ctx && state.at) await agenda.rodar('quadro', lerQuadro, { cfg });
+			await sleep(5000);
+		}
+	})();
 }
 
 // ---------- quadro de pedidos (atrasos ao vivo) ----------
 // A tela "Delivery" da Saipos (colunas Em preparo → Aguardando entregador → Saiu para entrega → Entregue).
 // Cada pedido traz o histórico das etapas com a hora de cada uma, o horário prometido e o canal.
 // Guarda só número, canal, etapa e horários: nome, telefone e endereço do cliente não saem da página.
-// A aba é recarregada a cada 3 min (a leitura em si é só da memória da página, sem consulta nova).
+// A aba é recarregada a cada 20 s (quadroSeg) e lida a cada 5 s: pedido marcado como pronto sai da tela de atrasos em até ~25 s.
 const KANBAN_URL = 'https://conta.saipos.com/#/app/sale/delivery/kanban/search-customer';
+let kanbanReloadMs = 20e3;
 async function readKanban() {
-	if (!kanbanPage || kanbanPage.isClosed() || Date.now() - kanbanAt > 3 * 60e3) {
-		if (kanbanPage && !kanbanPage.isClosed()) await kanbanPage.close().catch(() => {});
+	if (!kanbanPage || kanbanPage.isClosed()) {
 		kanbanPage = await ctx.newPage();
 		await kanbanPage.goto(KANBAN_URL, { waitUntil: 'domcontentloaded' });
+		kanbanAt = Date.now();
+	} else if (Date.now() - kanbanAt > kanbanReloadMs) {
+		// recarregar traz os pedidos novos e as etapas marcadas; respeita o espaço entre consultas à Saipos
+		await agenda.antesDeConsultar('quadro');
+		await kanbanPage.reload({ waitUntil: 'domcontentloaded' });
 		kanbanAt = Date.now();
 	}
 	return kanbanPage.evaluate(async () => {

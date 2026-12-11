@@ -95,7 +95,7 @@ header nav a[aria-current="page"] { background: var(--orange); border-color: var
 <div class="wrap">
 	<header>
 		<img src="assets/logo" alt="">
-		<nav aria-label="Telas do contador"><a href="/">Contador</a><a href="/atrasos" aria-current="page">Atrasos</a><a href="/preparos">Preparos</a><a href="/insumos">Insumos</a><a href="/comissao">Comissão</a><a href="/ajustes">Ajustes</a></nav>
+		<nav aria-label="Telas do contador"><a href="/">Contador</a><a href="/atrasos" aria-current="page">Atrasos</a><a href="/preparos">Preparos</a><a href="/insumos">Insumos</a><a href="/comissao">Comissão</a><a href="/tv">Painel</a><a href="/ajustes">Ajustes</a></nav>
 	</header>
 
 	<h1>Atrasos ao vivo</h1>
@@ -178,7 +178,7 @@ async function load() {
 	} catch {
 		$('lead').innerHTML = '<span class="live off"></span>Sem conexão com o contador. Tentando de novo…';
 	}
-	timer = setTimeout(load, 15000);
+	timer = setTimeout(load, 5000);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 load();

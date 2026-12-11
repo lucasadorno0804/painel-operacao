@@ -150,7 +150,18 @@ O contador lê o quadro de pedidos do delivery da Saipos (numa aba escondida)
 e mostra os pedidos atrasados: passou do horário prometido ao cliente,
 passou do limite da coluna cadastrado na Saipos, o entregador do app já
 chegou e o pedido não está pronto, ou parado há mais de 90 minutos.
+Só entram pedidos de delivery (entrega): retirada no balcão, mesa e ficha ficam
+de fora. O quadro é lido a cada 5 s e a aba da Saipos recarregada a cada 20 s
+(ajuste "quadroSeg" no config.json), então um pedido marcado como pronto sai
+da lista em até uns 25 s.
 Na TV do contador aparece uma faixa laranja quando há atraso.
+
+PAINEL QUE ALTERNA (http://localhost:3000/tv)
+Tela para a TV da cozinha. Fica nos atrasos em preparo; a cada 2 minutos mostra
+o contador com a meta por 1 minuto, e a cada 10 minutos o valor do ponto (que
+é aproximado) por 1 minuto. Na rodada do minuto 10 o ponto ganha e o contador
+não aparece. Sem valor do ponto calculado, o ponto é pulado.
+Mudar o tempo: /tv?contador=45&ponto=30  (segundos)  ·  /tv?cada=3&pontoCada=15  (minutos).
 Não guarda nome, telefone nem endereço de clientes.
 
 REMOÇÕES ("Remover - Tomate", "Sem molho")
