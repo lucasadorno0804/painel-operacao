@@ -1,6 +1,6 @@
 {
   "name": "painel-operacao",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "private": true,
   "description": "Painel da operação para restaurantes que usam a Saipos: contador na TV, atrasos ao vivo, preparos da cozinha, insumos e CMV, comissão por pontos.",
   "scripts": {

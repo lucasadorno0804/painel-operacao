@@ -156,12 +156,19 @@ de fora. O quadro é lido a cada 5 s e a aba da Saipos recarregada a cada 20 s
 da lista em até uns 25 s.
 Na TV do contador aparece uma faixa laranja quando há atraso.
 
-PAINEL QUE ALTERNA (http://localhost:3000/tv)
-Tela para a TV da cozinha. Fica nos atrasos em preparo; a cada 2 minutos mostra
-o contador com a meta por 1 minuto, e a cada 10 minutos o valor do ponto (que
-é aproximado) por 1 minuto. Na rodada do minuto 10 o ponto ganha e o contador
-não aparece. Sem valor do ponto calculado, o ponto é pulado.
-Mudar o tempo: /tv?contador=45&ponto=30  (segundos)  ·  /tv?cada=3&pontoCada=15  (minutos).
+PAINEL EM UMA TELA (http://localhost:3000/painel)
+Tela para a TV da operação, com tudo junto: atrasos da cozinha (só delivery) à
+esquerda; à direita, pedidos feitos, delivery, balcão, a meta e o valor do ponto
+(que é aproximado). O valor do ponto some se ainda não foi calculado.
+Ao bater a meta, a tela vira uma comemoração em tela cheia por uns 10 segundos
+("META BATIDA!", o número da meta subindo, "+N acima" ao vivo e os dois sons). No lugar
+do confete caem os grafismos da marca, se existirem PNGs em marca/grafismos (só neste
+computador); sem eles, cai confete. Isso segue o aviso da meta dos ajustes: precisa estar
+ligado. Depois da comemoração a caixa da meta fica dourada, com "Meta batida!".
+Para ver sem esperar a meta: /painel?testarmeta
+Animações: números que rolam, pedido novo atrasado que treme, pedido pronto que é riscado
+e sai, e a meta que pulsa quando faltam 10 pedidos ou menos.
+Mexendo o mouse aparece o botão "Sair do painel", que volta ao contador.
 Não guarda nome, telefone nem endereço de clientes.
 
 REMOÇÕES ("Remover - Tomate", "Sem molho")

@@ -715,13 +715,27 @@ http
 			return fs.createReadStream(file).pipe(res);
 		}
 
+		// Grafismos da marca (marca/grafismos/*.png, só neste computador): caem na comemoração da meta no lugar do confete.
+		// /assets/grafismos devolve a lista; /assets/grafismos/01.png devolve o arquivo. Sem a pasta, a lista vem vazia (o painel usa confete).
+		if (url.pathname === '/assets/grafismos') {
+			const dir = path.join(__dirname, 'marca', 'grafismos');
+			const lista = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^[\w-]+\.png$/i.test(f)).sort() : [];
+			return send(res, 200, lista.map((f) => '/assets/grafismos/' + f));
+		}
+		if (/^\/assets\/grafismos\/[\w-]+\.png$/i.test(url.pathname)) {
+			const file = path.join(__dirname, 'marca', 'grafismos', path.basename(url.pathname));
+			if (!fs.existsSync(file)) return send(res, 404, { error: 'não achei' });
+			res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+			return fs.createReadStream(file).pipe(res);
+		}
+
 		// regra dos produtos iguais, a mesma do servidor, usada pela tela de ajustes
 		if (url.pathname === '/grupos.js') {
 			res.writeHead(200, { 'Content-Type': TYPES['.js'] });
 			return res.end(fs.readFileSync(path.join(__dirname, 'grupos.js')));
 		}
 
-		const file = path.normalize(path.join(PUBLIC, url.pathname === '/' ? 'index.html' : url.pathname === '/ajustes' ? 'ajustes.html' : url.pathname === '/insumos' ? 'insumos.html' : url.pathname === '/preparos' ? 'preparos.html' : url.pathname === '/atrasos' ? 'atrasos.html' : url.pathname === '/comissao' ? 'comissao.html' : url.pathname === '/tv' ? 'tv.html' : url.pathname === '/ponto' ? 'ponto.html' : url.pathname === '/coletor' ? 'coletor.html' : url.pathname));
+		const file = path.normalize(path.join(PUBLIC, url.pathname === '/' ? 'index.html' : url.pathname === '/ajustes' ? 'ajustes.html' : url.pathname === '/insumos' ? 'insumos.html' : url.pathname === '/preparos' ? 'preparos.html' : url.pathname === '/atrasos' ? 'atrasos.html' : url.pathname === '/comissao' ? 'comissao.html' : url.pathname === '/painel' ? 'painel.html' : url.pathname === '/ponto' ? 'ponto.html' : url.pathname === '/coletor' ? 'coletor.html' : url.pathname));
 		if (!file.startsWith(PUBLIC)) {
 			res.writeHead(403).end();
 			return;

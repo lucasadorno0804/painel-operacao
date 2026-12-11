@@ -8,6 +8,14 @@ O número segue `MAIOR.MENOR.CORREÇÃO`:
 
 A versão 2.4.0 contou as funções entregues até ali. A partir dela, cada mudança entra neste arquivo.
 
+## 2.6.1 — Painel em uma tela (/painel)
+- A tela **/tv**, que alternava, foi **removida**. No lugar entrou o **/painel**, com tudo junto: atrasos da cozinha (só delivery), pedidos feitos, delivery, balcão, meta e valor do ponto (aproximado).
+- Botão "Sair do painel" (aparece ao mexer o mouse, volta ao contador) e o cursor do mouse sempre visível.
+- Ao bater a meta, comemoração em tela cheia por ~10 s: "META BATIDA!", número da meta subindo, "+N acima" ao vivo e os sons. Caem os grafismos da marca (PNGs em `marca/grafismos`, fora do repositório); sem eles, cai confete. Depois a caixa da meta fica dourada com "Meta batida!". Respeita o aviso da meta dos ajustes. `?testarmeta` mostra sem esperar.
+- Animações: números que rolam, cartão de pedido novo atrasado que treme, pedido pronto que é riscado e sai, e a meta pulsando quando faltam 10 ou menos. Respeita "reduzir movimento".
+- Atrasos mais rápidos e sem piscar: o quadro é lido a cada 2 s e a página da Saipos recarregada a cada 15 s (`quadroSeg`), esperando os pedidos assentarem; os cartões só animam quando entram.
+- Novo `celebrar-meta.js` e rota `/assets/grafismos` (lista os PNGs de `marca/grafismos`). Testes: 34.
+
 ## 2.6.0 — Painel que alterna (/tv)
 - Nova tela **/tv** para a TV da cozinha: fica nos atrasos em preparo, mostra o contador com a meta por 1 minuto a cada 2 minutos e o valor do ponto por 1 minuto a cada 10 minutos. A escolha vem do relógio, então várias TVs ficam sincronizadas. Sem atrasos, mostra "Cozinha em dia".
 - O valor do ponto passou a dizer que é **aproximado** ("cada ponto vale cerca de"), também em `/ponto.html`.

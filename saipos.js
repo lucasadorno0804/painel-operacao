@@ -423,7 +423,7 @@ async function cycle(cfg) {
 agenda.registrar({ id: 'itens', nome: 'Itens vendidos (contagem da TV)', principal: true, cadaMs: (cfg) => Math.max(5, (cfg && cfg.everySeconds) || 15) * 1000 });
 agenda.registrar({ id: 'pedidos', nome: 'Vendas por período (pedidos)', principal: true, cadaMs: (cfg) => Math.max(5, (cfg && cfg.everySeconds) || 15) * 1000, ativa: (cfg) => !!cfg && countsOrders(cfg) });
 // o quadro tem laço próprio (rápido, fora da volta de 15 s da contagem): ver lerQuadro / start()
-agenda.registrar({ id: 'quadro', nome: 'Quadro de pedidos (atrasos ao vivo)', cadaMs: () => 5e3 });
+agenda.registrar({ id: 'quadro', nome: 'Quadro de pedidos (atrasos ao vivo)', cadaMs: () => 2e3 });
 agenda.registrar({ id: 'historico', nome: 'Histórico diário (preparos)', cadaMs: () => 15e3 });
 agenda.registrar({ id: 'comissao', nome: 'Resumo de vendas (comissão)', cadaMs: () => 60e3 });
 agenda.registrar({ id: 'memoria', nome: 'Memória das abas', cadaMs: () => 60e3 });
@@ -432,6 +432,8 @@ agenda.registrar({ id: 'memoria', nome: 'Memória das abas', cadaMs: () => 60e3 
 async function lerQuadro() {
 	try {
 		state.kanban = { at: new Date().toISOString(), ...(await readKanban()) };
+		if (!state.metodosLogados && state.kanban.metodos) { state.metodosLogados = true; log('quadro: funções da página: ' + state.kanban.metodos.join(', ')); }
+		delete state.kanban.metodos;
 		state.kanbanError = null;
 	} catch (err) {
 		const msg = String(err.message).split(String.fromCharCode(10))[0];
@@ -500,12 +502,12 @@ function start(cfg) {
 			await sleep(Math.max(5, cfg.everySeconds) * 1000);
 		}
 	})();
-	// atrasos ao vivo: lê o quadro a cada 5 s (só memória da aba) e recarrega a aba a cada quadroSeg (20 s)
-	kanbanReloadMs = Math.max(10, Number(cfg.quadroSeg) || 20) * 1000;
+	// atrasos ao vivo: lê o quadro a cada 2 s (só memória da aba) e recarrega a aba a cada quadroSeg (padrão 15 s)
+	kanbanReloadMs = Math.max(8, Number(cfg.quadroSeg) || 15) * 1000;
 	(async function loopQuadro() {
 		while (true) {
 			if (ctx && state.at) await agenda.rodar('quadro', lerQuadro, { cfg });
-			await sleep(5000);
+			await sleep(2000);
 		}
 	})();
 }
@@ -518,17 +520,20 @@ function start(cfg) {
 const KANBAN_URL = 'https://conta.saipos.com/#/app/sale/delivery/kanban/search-customer';
 let kanbanReloadMs = 20e3;
 async function readKanban() {
+	let recarregou = false; // logo depois de abrir/recarregar a aba, os pedidos chegam aos poucos: espera assentar
 	if (!kanbanPage || kanbanPage.isClosed()) {
 		kanbanPage = await ctx.newPage();
 		await kanbanPage.goto(KANBAN_URL, { waitUntil: 'domcontentloaded' });
 		kanbanAt = Date.now();
+		recarregou = true;
 	} else if (Date.now() - kanbanAt > kanbanReloadMs) {
 		// recarregar traz os pedidos novos e as etapas marcadas; respeita o espaço entre consultas à Saipos
 		await agenda.antesDeConsultar('quadro');
 		await kanbanPage.reload({ waitUntil: 'domcontentloaded' });
 		kanbanAt = Date.now();
+		recarregou = true;
 	}
-	return kanbanPage.evaluate(async () => {
+	return kanbanPage.evaluate(async (assentar) => {
 		let vm = null;
 		for (let i = 0; i < 60 && !vm; i++) {
 			for (const el of document.querySelectorAll('.ng-scope')) {
@@ -538,6 +543,18 @@ async function readKanban() {
 			if (!vm) await new Promise((r) => setTimeout(r, 500));
 		}
 		if (!vm) throw new Error('quadro de pedidos não carregou');
+		// as colunas aparecem antes dos pedidos: sem esperar, a lista saía vazia por um instante ("cozinha em dia")
+		// e os atrasados voltavam na leitura seguinte. Espera o total de pedidos ficar igual por ~2 s seguidos.
+		if (assentar) {
+			const total = () => vm.statuses.reduce((n, st) => n + (st.sales || []).length, 0);
+			let ultimo = -1, iguais = 0;
+			for (let i = 0; i < 40 && iguais < 3; i++) {
+				const n = total();
+				if (n === ultimo) iguais++; else { iguais = 0; ultimo = n; }
+				await new Promise((r) => setTimeout(r, 300));
+			}
+		}
+		const metodos = Object.keys(vm).filter((k) => typeof vm[k] === 'function' && /load|search|refresh|update|fetch|get|sock|poll|reload|list/i.test(k)).slice(0, 40);
 		const p = (x) => x.partner || {};
 		const statuses = vm.statuses.map((s) => ({
 			id: s.id_store_sale_status,
@@ -567,8 +584,8 @@ async function readKanban() {
 				});
 			}
 		}
-		return { statuses, sales };
-	});
+		return { statuses, sales, metodos };
+	}, recarregou);
 }
 
 // ---------- explorar uma tela da Saipos (só leitura, só do computador do contador) ----------

@@ -528,29 +528,6 @@ test('atrasos: marca o que está em preparo (a TV mostra só esses em destaque)'
 	assert.strictEqual(f(2).emPreparo, false);
 });
 
-test('painel /tv: agenda pelo relógio (atrasos, contador a cada 2 min, ponto a cada 10 min)', () => {
-	const { tela } = require('../public/agenda-tv.js');
-	const base = Date.parse('2026-12-04T12:00:00Z'); // minuto cheio, múltiplo de 10
-	const at = (min, seg) => tela(base + (min * 60 + seg) * 1000).tela;
-	assert.strictEqual(at(0, 5), 'ponto');       // minuto 10 ganha do contador
-	assert.strictEqual(at(0, 59), 'ponto');      // o ponto fica 1 minuto
-	assert.strictEqual(at(1, 5), 'atrasos');     // acabou o ponto; o contador desta rodada fica de fora
-	assert.strictEqual(at(2, 5), 'contador');    // a cada 2 min, por 1 minuto
-	assert.strictEqual(at(2, 59), 'contador');
-	assert.strictEqual(at(3, 5), 'atrasos');
-	assert.strictEqual(at(4, 30), 'contador');
-	assert.strictEqual(at(5, 30), 'atrasos');
-	assert.strictEqual(at(10, 1), 'ponto');
-	// sem valor do ponto, a rodada do ponto vira contador/atrasos
-	assert.strictEqual(tela(base + 5000, { ponto: false }).tela, 'contador');
-	// escala 60: cada minuto vira 1 segundo (para testar a tela depressa)
-	const rapido = (ms) => tela(base + ms, { escala: 60, contadorSeg: 20, pontoSeg: 30 });
-	assert.strictEqual(rapido(0).tela, 'ponto');
-	assert.strictEqual(rapido(500).tela, 'atrasos');
-	assert.strictEqual(rapido(2000).tela, 'contador');
-	assert.ok(rapido(2100).restam > 0);
-});
-
 test('atrasos: só delivery (balcão, mesa e ficha ficam de fora)', () => {
 	const { analyze } = require('../atrasos');
 	const now = Date.parse('2026-12-04T20:00:00Z');
